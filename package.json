@@ -6,7 +6,7 @@
   "scripts": {
     "prebuild": "node scripts/generate-docs.js && node scripts/copy-swagger.js",
     "build": "nest build",
-    "postbuild": "node scripts/copy-docs.js && node scripts/copy-swagger.js",
+    "postbuild": "node scripts/copy-docs.js",
     "prestart": "node scripts/generate-docs.js",
     "start": "npm run migrate && nest start",
     "prestart:dev": "node scripts/generate-docs.js",
@@ -15,7 +15,7 @@
     "start:prod": "npm run migrate && node dist/main",
     "migrate": "ts-node src/database/migrate.ts",
     "seed:demo": "ts-node src/database/seed-demo-users.ts",
-    "pretypecheck": "node scripts/generate-docs.js",
+    "pretypecheck": "node scripts/generate-docs.js && node scripts/copy-swagger.js",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "engines": {

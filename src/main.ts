@@ -3,10 +3,9 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import helmet from 'helmet';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SWAGGER_ASSETS } from './swagger-assets.generated';
 import { AppModule } from './app.module';
 import { apiPrefix } from './common/api-prefix';
 import { corsCredentials, corsOriginOption } from './common/cors';
@@ -48,8 +47,13 @@ async function createApi(): Promise<NestExpressApplication> {
 
   const prefix = apiPrefix();
   app.setGlobalPrefix(prefix);
-  // Servir Swagger UI con assets propios; en Vercel node_modules/swagger-ui-dist no entra al bundle.
-  app.useStaticAssets(swaggerUiDir(), { prefix: `${prefix}/docs/` });
+  // Servir Swagger UI con assets embebidos: en Vercel node_modules/swagger-ui-dist no entra al bundle.
+  for (const [file, asset] of Object.entries(SWAGGER_ASSETS)) {
+    app.use(`${prefix}/docs/${file}`, (_req, res) => {
+      res.setHeader('Content-Type', asset.contentType);
+      res.send(Buffer.from(asset.base64, 'base64'));
+    });
+  }
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -85,26 +89,6 @@ async function createApi(): Promise<NestExpressApplication> {
   });
 
   return app;
-}
-
-function swaggerUiDir(): string {
-  const candidates = [
-    join(__dirname, 'swagger-ui'),
-    join(__dirname, '..', 'swagger-ui'),
-    join(__dirname, '..', 'src', 'swagger-ui'),
-    join(__dirname, '..', 'dist', 'swagger-ui'),
-    join(process.cwd(), 'src', 'swagger-ui'),
-    join(process.cwd(), 'dist', 'swagger-ui'),
-  ];
-  try {
-    candidates.push(dirname(require.resolve('swagger-ui-dist/package.json')));
-  } catch {
-    // swagger-ui-dist no incluido; usamos nuestra copia.
-  }
-  for (const candidate of candidates) {
-    if (existsSync(join(candidate, 'swagger-ui.css'))) return candidate;
-  }
-  return candidates[0];
 }
 
 let cachedHandler: Promise<RequestHandler> | null = null;
