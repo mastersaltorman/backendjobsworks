@@ -69,7 +69,7 @@ Configuralas en **Project → Settings → Environment Variables** o con `vercel
 |---|---|---|
 | `NODE_ENV` | `production` | Vercel ya lo define, pero explicitarlo no molesta |
 | `DB_SSL` | `true` | `false` solo para Postgres local sin TLS |
-| `DB_SYNCHRONIZE` | `true` en el primer deploy; luego `false` | Ver [inicializar el esquema](#5-inicializar-el-esquema) |
+| `DB_SYNCHRONIZE` | `true` | Crea el esquema en el primer arranque; para producción formal pasá a migraciones y `false` |
 | `DB_POOL_MAX` | `3` | Pool pequeño por instancia |
 | `ENABLE_WEBSOCKETS` | `false` | Chat por REST en Vercel |
 | `BLOB_ACCESS` | `private` | Debe coincidir con el store |
@@ -84,6 +84,7 @@ Configuralas en **Project → Settings → Environment Variables** o con `vercel
 | Variable | Notas |
 |---|---|
 | `STORAGE_DRIVER` | `local` o `blob`; por defecto detecta Blob si hay store/token |
+| `DEMO_PASSWORD` | Contraseña de las cuentas demo; por defecto `Chamba123!`. Solo aplica al crear cuentas nuevas |
 | `BLOB_READ_WRITE_TOKEN` | Solo si no usás OIDC |
 | `FCM_SERVER_KEY` | Push best-effort; sin esto la notificación in-app igual se guarda |
 | `DB_CONNECT_TIMEOUT_MS` | Por defecto `10000` |
@@ -94,24 +95,19 @@ No subas secretos al repo. `.env`, `.env.local` y `.env.production` están ignor
 
 ## 5. Inicializar el esquema
 
-Hay dos caminos. **El recomendado** es crear las tablas antes del primer deploy:
+**No hay que correr nada desde tu PC.** Dejá `DB_SYNCHRONIZE=true` en el primer deploy: en el arranque de la Function, TypeORM crea/actualiza las tablas y el `DatabaseSeeder` siembra los planes (`Básico`, `Premium`, `Enterprise`) y las cuentas demo (`candidato@`, `comercio@`, `repartidor@chambaya.com`). Todo es idempotente.
+
+Verificá con `GET /v1/health/ready` y después probá un login contra `/v1/auth/login`.
+
+> Para producción real conviene pasar a migraciones versionadas y `DB_SYNCHRONIZE=false`. Para esta demo, `synchronize` alcanza.
+
+Para **resetear** los datos (borrar usuarios, jobs, postulaciones, chats, etc.) sí hace falta ejecutar el script apuntando a la base remota, porque borra datos a propósito:
 
 ```powershell
-# PowerShell (Windows). En bash: export DATABASE_URL="..."
 $env:DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
 $env:DB_SSL="true"
-npm run migrate
+npm run seed:demo -- --force
 ```
-
-Eso crea/actualiza el esquema con TypeORM y siembra los planes (`Básico`, `Premium`, `Enterprise`). Es idempotente.
-
-Después, en Vercel:
-
-- `DB_SYNCHRONIZE=false` (para que las Functions no alteren el esquema en cada cold start).
-
-Si preferís no correr la migración local, dejá `DB_SYNCHRONIZE=true` en el primer deploy y cambialo a `false` después de verificar `/v1/health/ready`. En ambos casos el bootstrap siembra los planes de forma idempotente.
-
-> `synchronize` es práctico para el MVP, pero no reemplaza migraciones versionadas. Antes de un equipo más grande, generá migraciones de TypeORM y poné `DB_SYNCHRONIZE=false`.
 
 ---
 
@@ -222,7 +218,8 @@ No se agregó Redis: con una sola instancia de Socket.IO alcanza. Si escalás a 
 |---|---|
 | `DATABASE_URL es obligatoria en Vercel` | Falta la variable o se agregó después del build. Cargala y redeployá. |
 | `type "datetime" does not exist` | El deploy se compiló sin `DATABASE_URL`. Verificá la variable en Production/Preview y redeployá sin caché. |
-| `relation "users" does not exist` | Corré `npm run migrate` contra la DB o dejá `DB_SYNCHRONIZE=true` en el primer deploy. |
+| `relation "users" does not exist` | Dejá `DB_SYNCHRONIZE=true` y redeployá: el arranque crea el esquema. |
+| Login demo responde 401 con `Chamba123!` | La cuenta no se creó en ese arranque o `DEMO_PASSWORD` cambió después. Revisá los logs de la Function (`Planes verificados. Cuentas demo creadas: N`) y redeployá. |
 | `self-signed certificate` | `DB_SSL=true` para Postgres gestionado; `false` solo para Postgres local. |
 | Upload responde 413 | Superaste los 4.5 MB de Vercel. Bajá `UPLOAD_MAX_MB` o implementá subida directa a Blob. |
 | Upload responde 503 | No hay store de Blob conectado ni `BLOB_READ_WRITE_TOKEN`. |

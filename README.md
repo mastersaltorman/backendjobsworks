@@ -38,25 +38,21 @@ La app **no expone registro público**. Para probar cada tipo de cuenta hay usua
 | Comercio | `comercio@chambaya.com` | `Chamba123!` |
 | Repartidor | `repartidor@chambaya.com` | `Chamba123!` |
 
-```powershell
-npm run seed:demo
-```
+**Se crean solas al arrancar el backend**, tanto en local como en Vercel (`DatabaseSeeder`). No hace falta correr ningún comando: al primer request, el bootstrap crea los planes y las cuentas que falten. Es idempotente, así que no pisa usuarios existentes.
 
-Ese comando **borra los usuarios actuales y sus datos asociados** (jobs, postulaciones, chats, favoritos, etc.), deja los planes y recrea las tres cuentas. Es idempotente: podés correrlo de nuevo cuando quieras volver al estado limpio.
-
-- Cambiar la contraseña: definí `DEMO_PASSWORD` antes de ejecutar el script.
-- En producción/Vercel exige `--force` para evitar borrados accidentales.
+- Cambiar la contraseña: definí `DEMO_PASSWORD` en las variables de entorno *antes* del primer arranque. Las cuentas ya creadas conservan su contraseña anterior.
+- `npm run seed:demo` es solo para **resetear** una base local: borra usuarios y datos asociados (jobs, postulaciones, chats, favoritos, etc.) y recrea las tres cuentas. Contra producción exige `--force`.
 - `POST /v1/auth/register` sigue existiendo en la API, pero la app ya no lo usa.
 
 ## Despliegue en Vercel
 
 Guía completa: [`DEPLOY.md`](./DEPLOY.md). Resumen:
 
-1. Crear un Postgres gestionado (Neon) y copiar la URL *pooled* en `DATABASE_URL`.
+1. Crear un Postgres gestionado y copiar la URL *pooled* en `DATABASE_URL`.
 2. Crear un store de **Vercel Blob** privado y conectarlo al proyecto (`BLOB_ACCESS=private`).
-3. Configurar `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN` y `ENABLE_WEBSOCKETS=false`.
-4. Inicializar el esquema con `npm run migrate` (o `DB_SYNCHRONIZE=true` en el primer deploy).
-5. Importar el repo en Vercel; `vercel.json` ya fija `framework: nestjs`.
+3. Configurar `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`, `DB_SYNCHRONIZE=true` y `ENABLE_WEBSOCKETS=false`.
+4. Importar el repo en Vercel; `vercel.json` ya fija `framework: nestjs` y el build es `npm run build`.
+5. Deployar. El esquema, los planes y las cuentas demo se crean solos en el primer arranque.
 
 En Vercel el chat funciona por REST/polling. Socket.IO requiere un servidor Node persistente (Render, Railway, Fly.io); ver la alternativa en `DEPLOY.md`.
 

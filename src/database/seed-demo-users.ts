@@ -1,14 +1,13 @@
 import 'dotenv/config';
-import * as argon2 from 'argon2';
 import { DataSource, DataSourceOptions } from 'typeorm';
-import { UserRole, VehicleType } from '../common/enums';
 import { buildDataSourceOptions } from './db.config';
-import { Plan, User } from './entities';
+import { Plan } from './entities';
+import { DEMO_PASSWORD, DEMO_USERS, seedDemoUsers } from './seed';
 
 /**
  * Resetea los usuarios (y los datos asociados) y crea una cuenta demo por cada
- * tipo de cuenta de la app. Pensado para el prototipo: el registro público quedó
- * deshabilitado en la app, así que estas son las cuentas de acceso.
+ * tipo de cuenta de la app. Es el comando manual para volver al estado limpio;
+ * en Vercel las cuentas se crean solas en el bootstrap (DatabaseSeeder).
  *
  * Uso:
  *   npm run seed:demo
@@ -16,37 +15,6 @@ import { Plan, User } from './entities';
  *
  * Contra producción/Vercel exige `--force` de forma explícita.
  */
-
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'Chamba123!';
-
-const DEMO_USERS = [
-  {
-    name: 'Candidato Demo',
-    email: 'candidato@chambaya.com',
-    role: UserRole.CANDIDATE,
-    title: 'Candidato',
-    location: 'Caracas',
-    bio: 'Cuenta de demostración para el rol candidato.',
-  },
-  {
-    name: 'Comercio Demo',
-    email: 'comercio@chambaya.com',
-    role: UserRole.BUSINESS,
-    title: 'Comercio',
-    location: 'Caracas',
-    bio: 'Cuenta de demostración para el rol comercio.',
-  },
-  {
-    name: 'Repartidor Demo',
-    email: 'repartidor@chambaya.com',
-    role: UserRole.DELIVERY,
-    vehicleType: VehicleType.MOTORCYCLE,
-    vehiclePlate: 'DEMO01',
-    title: 'Repartidor',
-    location: 'Caracas',
-    bio: 'Cuenta de demostración para el rol repartidor.',
-  },
-];
 
 async function run(): Promise<void> {
   const isDeployed = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
@@ -69,20 +37,7 @@ async function run(): Promise<void> {
       await dataSource.getRepository(meta.target).clear();
     }
 
-    const users = dataSource.getRepository(User);
-    const passwordHash = await argon2.hash(DEMO_PASSWORD);
-
-    for (const demo of DEMO_USERS) {
-      await users.save(
-        users.create({
-          ...demo,
-          email: demo.email.toLowerCase(),
-          passwordHash,
-          emailVerifiedAt: new Date(),
-          available: true,
-        }),
-      );
-    }
+    await seedDemoUsers(dataSource);
 
     console.log(`\nBase ${dataSource.options.type} lista. Usuarios demo:\n`);
     for (const demo of DEMO_USERS) {

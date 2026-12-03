@@ -42,7 +42,7 @@ Convertir la app Flutter de un prototipo con `MockData` en un cliente real del b
 
 Respuesta: `{ access_token, refresh_token, token_type: "Bearer" }`. Enviar `Authorization: Bearer <access_token>`.
 
-**La app no tiene registro público** (prototipo). Usar las cuentas demo creadas por `npm run seed:demo`:
+**La app no tiene registro público** (prototipo). Usar las cuentas demo, que el backend crea automáticamente al arrancar (también en Vercel):
 
 | Tipo | Email | Contraseña |
 |---|---|---|
