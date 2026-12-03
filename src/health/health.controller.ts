@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { isEnvEnabled } from '../common/env-flags';
 
 @Controller('health')
 export class HealthController {
@@ -12,7 +13,7 @@ export class HealthController {
       status: 'ok',
       uptime: process.uptime(),
       // El cliente Flutter puede decidir entre Socket.IO y polling REST.
-      realtime: process.env.ENABLE_WEBSOCKETS === 'false' ? 'rest' : 'socket',
+      realtime: isEnvEnabled(process.env.ENABLE_WEBSOCKETS) ? 'socket' : 'rest',
     };
   }
 

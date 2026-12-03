@@ -1,6 +1,7 @@
 import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { isEnvEnabled } from '../common/env-flags';
 import { isPathWritable, isServerlessRuntime } from '../common/runtime';
 import { ALL_ENTITIES } from './entities';
 
@@ -52,14 +53,14 @@ export function resolveSqlitePath(env: NodeJS.ProcessEnv = process.env): string 
 
 export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): TypeOrmModuleOptions {
   const databaseUrl = env.DATABASE_URL?.trim();
-  const synchronize = env.DB_SYNCHRONIZE !== 'false';
+  const synchronize = isEnvEnabled(env.DB_SYNCHRONIZE);
 
   if (databaseUrl) {
     return {
       type: 'postgres',
       url: databaseUrl,
       // La mayoría de Postgres gestionados usan TLS. DB_SSL=false para Postgres local.
-      ssl: env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
+      ssl: isEnvEnabled(env.DB_SSL) ? { rejectUnauthorized: false } : false,
       // Postgres moderno soporta gen_random_uuid() sin depender de uuid-ossp.
       uuidExtension: 'pgcrypto',
       entities: ALL_ENTITIES,
