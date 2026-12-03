@@ -2,14 +2,18 @@
   "name": "chambaya-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Backend de ChambaYa — NestJS + SQLite embebido (Node, sin servicios externos)",
+  "description": "Backend de ChambaYa — NestJS con SQLite local y PostgreSQL/Vercel Blob opcionales para desplegar",
   "scripts": {
     "build": "nest build",
+    "postbuild": "node scripts/copy-docs.js",
     "start": "npm run migrate && nest start",
     "start:dev": "npm run migrate && nest start --watch",
     "start:prod": "npm run migrate && node dist/main",
     "migrate": "ts-node src/database/migrate.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -23,6 +27,7 @@
     "@nestjs/throttler": "^6.0.0",
     "@nestjs/typeorm": "^11.0.0",
     "@nestjs/websockets": "^11.0.0",
+    "@vercel/blob": "^2.9.0",
     "argon2": "^0.41.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
@@ -32,6 +37,7 @@
     "multer": "^2.0.2",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "socket.io": "^4.8.1",
@@ -45,6 +51,7 @@
     "@types/multer": "^2.0.0",
     "@types/node": "^22.10.0",
     "@types/passport-jwt": "^4.0.1",
+    "@types/pg": "^8.23.1",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.2"

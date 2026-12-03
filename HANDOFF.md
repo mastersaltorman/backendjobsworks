@@ -58,6 +58,14 @@ Respuesta: `{ access_token, refresh_token, token_type: "Bearer" }`. Enviar `Auth
 
 Paginación siempre `{ items, page, limit, total }`. Errores `{ error: { code, message, details? }, meta: {...} }`.
 
+### Entorno de producción (Vercel)
+
+- `API_URL` se inyecta con `--dart-define=API_URL=https://TU-PROYECTO.vercel.app/v1`. Nunca hardcodear.
+- `GET /v1/health` devuelve `realtime: "rest" | "socket"`. En Vercel es `"rest"`: **no abras Socket.IO**; usá polling REST cada 3–5 s en la pantalla de chat y deduplicá por `message.id`.
+- En Vercel el body máximo de un upload es 4.5 MB. Validá el tamaño en la app antes de subir.
+- Si la app corre en Flutter web, el origin debe estar en `CORS_ORIGIN` del backend.
+- Guía completa de deploy: [`DEPLOY.md`](./DEPLOY.md).
+
 ### Enums y mapeo de UI
 
 | Wire | Etiqueta UI |
@@ -88,7 +96,7 @@ Paginación siempre `{ items, page, limit, total }`. Errores `{ error: { code, m
 
 ### P1 — Completar flujos
 - [ ] DTOs generados desde §12 con mapeo `snake_case`↔`camelCase`; enums compartidos y tabla de etiquetas.
-- [ ] Chat con Socket.IO: `thread:join`, `message:new`, ack, reconexión; fallback REST cuando no hay WS.
+- [ ] Chat con Socket.IO: `thread:join`, `message:new`, ack, reconexión; si `GET /v1/health` devuelve `realtime: "rest"` (Vercel), usar polling REST y no inicializar `socket_io_client`.
 - [ ] `unread_count` por usuario y `POST /v1/chat/threads/:id/read`.
 - [ ] `POST /v1/ratings` desde el diálogo de estrellas (ambos sentidos).
 - [ ] Modo empresa: `GET /plans`, `POST /subscriptions`, `POST /jobs`, `GET /business/candidates`.

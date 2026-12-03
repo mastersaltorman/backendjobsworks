@@ -17,7 +17,8 @@ import { RatingsModule } from './modules/ratings/ratings.module';
 import { UsersModule } from './modules/users/users.module';
 import { HealthController } from './health/health.controller';
 import { DocsModule } from './docs/docs.module';
-import { ALL_ENTITIES } from './database/entities';
+import { buildDataSourceOptions } from './database/db.config';
+import { DatabaseSeeder } from './database/database.seeder';
 
 @Module({
   imports: [
@@ -26,23 +27,31 @@ import { ALL_ENTITIES } from './database/entities';
       validationSchema: Joi.object({
         NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
         PORT: Joi.number().default(3001),
-        API_PREFIX: Joi.string().default('/v1'),
+        API_PREFIX: Joi.string().default('v1'),
         SQLITE_PATH: Joi.string().default('./chambaya.sqlite'),
+        // Producción: PostgreSQL gestionado (Neon, Supabase, RDS...). Si falta, se usa SQLite local.
+        DATABASE_URL: Joi.string().allow('').optional(),
+        DB_SSL: Joi.string().valid('true', 'false').default('true'),
+        DB_SYNCHRONIZE: Joi.string().valid('true', 'false').default('true'),
+        DB_POOL_MAX: Joi.number().min(1).default(3),
+        DB_CONNECT_TIMEOUT_MS: Joi.number().min(1000).default(10_000),
         JWT_SECRET: Joi.string().min(16).default('dev_access_secret_change_me'),
         JWT_REFRESH_SECRET: Joi.string().min(16).default('dev_refresh_secret_change_me'),
         JWT_ACCESS_TTL: Joi.string().default('15m'),
         JWT_REFRESH_TTL: Joi.string().default('7d'),
+        JWT_RESET_TTL: Joi.string().default('30m'),
         LOCAL_STORAGE_PATH: Joi.string().default('./storage'),
+        STORAGE_DRIVER: Joi.string().valid('local', 'blob').optional(),
+        BLOB_READ_WRITE_TOKEN: Joi.string().allow('').optional(),
+        BLOB_ACCESS: Joi.string().valid('private', 'public').default('private'),
+        UPLOAD_MAX_MB: Joi.number().min(1).max(50).default(10),
+        SIGNED_URL_TTL_SECONDS: Joi.number().min(30).default(300),
         CORS_ORIGIN: Joi.string().default('*'),
+        ENABLE_WEBSOCKETS: Joi.string().valid('true', 'false').default('true'),
       }),
     }),
-    TypeOrmModule.forRoot({
-      type: 'sqljs',
-      location: process.env.SQLITE_PATH ?? './chambaya.sqlite',
-      autoSave: true,
-      entities: ALL_ENTITIES,
-      synchronize: process.env.NODE_ENV !== 'production',
-      migrationsRun: false,
+    TypeOrmModule.forRootAsync({
+      useFactory: () => buildDataSourceOptions(),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     DocsModule,
@@ -58,6 +67,6 @@ import { ALL_ENTITIES } from './database/entities';
     FilesModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [DatabaseSeeder, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

@@ -1,54 +1,32 @@
 import 'dotenv/config';
-import { DataSource } from 'typeorm';
-import { ALL_ENTITIES, Plan } from './entities';
+import { DataSource, DataSourceOptions } from 'typeorm';
+import { buildDataSourceOptions } from './db.config';
+import { seedPlans } from './seed';
 
 /**
- * Migración del modo local: crea/actualiza el esquema en SQLite embebido y
- * siembra los planes. Idempotente: se puede ejecutar las veces que haga falta.
+ * Migración idempotente: crea/actualiza el esquema y siembra los planes.
+ *
+ * - Local: escribe en `SQLITE_PATH` (por defecto `./chambaya.sqlite`).
+ * - Con `DATABASE_URL`: aplica el esquema en PostgreSQL (útil para preparar Neon
+ *   antes del primer deploy: `npm run migrate`).
  */
 async function run(): Promise<void> {
-  const location = process.env.SQLITE_PATH ?? './chambaya.sqlite';
+  const base = buildDataSourceOptions();
   const dataSource = new DataSource({
-    type: 'sqljs',
-    location,
-    autoSave: true,
-    entities: ALL_ENTITIES,
+    ...base,
     synchronize: true,
-  });
+    migrationsRun: false,
+  } as DataSourceOptions);
 
   await dataSource.initialize();
   try {
-    const plans = dataSource.getRepository(Plan);
-    const seed = [
-      {
-        name: 'Básico',
-        price: 0,
-        currency: 'USD',
-        maxPublications: 1,
-        features: ['1 publicación activa', 'Chat básico'],
-      },
-      {
-        name: 'Premium',
-        price: 19.99,
-        currency: 'USD',
-        maxPublications: 10,
-        features: ['10 publicaciones activas', 'Destacado 7 días', 'Búsqueda de candidatos'],
-      },
-      {
-        name: 'Enterprise',
-        price: 79.99,
-        currency: 'USD',
-        maxPublications: 100,
-        features: ['Publicaciones ilimitadas', 'IA reclutador', 'Soporte prioritario'],
-      },
-    ];
-
-    for (const item of seed) {
-      const existing = await plans.findOne({ where: { name: item.name } });
-      if (!existing) await plans.save(plans.create({ ...item, isActive: true }));
-    }
-
-    console.log(`Base SQLite lista: ${location}`);
+    await seedPlans(dataSource);
+    const type = dataSource.options.type;
+    const target =
+      type === 'postgres'
+        ? 'PostgreSQL (DATABASE_URL)'
+        : (dataSource.options as { location?: string }).location;
+    console.log(`Base ${type} lista: ${target}`);
   } finally {
     await dataSource.destroy();
   }

@@ -16,6 +16,7 @@ import { PaginationDto } from '../../../common/pagination.dto';
 export class UpdateUserDto {
   @IsOptional() @IsString() @Length(1, 120) name?: string;
   @IsOptional() @IsString() @Length(1, 120) title?: string;
+  @IsOptional() @IsString() @Length(1, 40) phone?: string;
   @IsOptional() @IsString() bio?: string;
   @IsOptional() @IsString() @Length(1, 255) location?: string;
   @IsOptional() @IsNumber() @Min(-90) @Max(90) lat?: number;

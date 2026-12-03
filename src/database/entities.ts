@@ -19,6 +19,7 @@ import {
   UserRole,
   VehicleType,
 } from '../common/enums';
+import { TIMESTAMP_COLUMN_TYPE } from './column-types';
 
 @Entity('users')
 @Index(['role'])
@@ -42,10 +43,10 @@ export class User {
   @Column({ name: 'vehicle_type', type: 'varchar', length: 20, nullable: true })
   vehicleType: VehicleType;
   @Column({ name: 'vehicle_plate', nullable: true, length: 20 }) vehiclePlate: string;
-  @Column({ name: 'email_verified_at', type: 'datetime', nullable: true }) emailVerifiedAt: Date;
-  @DeleteDateColumn({ name: 'deleted_at', type: 'datetime', nullable: true }) deletedAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' }) updatedAt: Date;
+  @Column({ name: 'email_verified_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) emailVerifiedAt: Date;
+  @DeleteDateColumn({ name: 'deleted_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) deletedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: TIMESTAMP_COLUMN_TYPE }) updatedAt: Date;
 }
 
 @Entity('skills')
@@ -80,9 +81,9 @@ export class Job {
   @Column({ name: 'company_logo_url', nullable: true }) companyLogoUrl: string;
   @Column({ name: 'is_featured', default: false }) isFeatured: boolean;
   @Column({ name: 'rating_cache', type: 'float', default: 0 }) ratingCache: number;
-  @DeleteDateColumn({ name: 'deleted_at', type: 'datetime', nullable: true }) deletedAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' }) updatedAt: Date;
+  @DeleteDateColumn({ name: 'deleted_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) deletedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: TIMESTAMP_COLUMN_TYPE }) updatedAt: Date;
 }
 
 @Entity('job_tags')
@@ -109,15 +110,15 @@ export class Application {
   status: ApplicationStatus;
   @Column({ name: 'cover_letter', type: 'text', nullable: true }) coverLetter: string;
   @Column({ name: 'cv_url', nullable: true }) cvUrl: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' }) updatedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: TIMESTAMP_COLUMN_TYPE }) updatedAt: Date;
 }
 
 @Entity('favorites')
 export class Favorite {
   @PrimaryColumn({ name: 'user_id' }) userId: string;
   @PrimaryColumn({ name: 'job_id' }) jobId: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('chat_threads')
@@ -127,7 +128,7 @@ export class ChatThread {
   @Column({ name: 'candidate_id' }) candidateId: string;
   @Column({ name: 'company_id' }) companyId: string;
   @Column({ name: 'last_message', nullable: true }) lastMessage: string;
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' }) updatedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: TIMESTAMP_COLUMN_TYPE }) updatedAt: Date;
 }
 
 @Entity('thread_participants')
@@ -135,7 +136,7 @@ export class ThreadParticipant {
   @PrimaryColumn({ name: 'thread_id' }) threadId: string;
   @PrimaryColumn({ name: 'user_id' }) userId: string;
   @Column({ name: 'unread_count', default: 0 }) unreadCount: number;
-  @Column({ name: 'last_read_at', type: 'datetime', nullable: true }) lastReadAt: Date;
+  @Column({ name: 'last_read_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) lastReadAt: Date;
 }
 
 @Entity('messages')
@@ -145,10 +146,10 @@ export class Message {
   @Column({ name: 'thread_id' }) threadId: string;
   @Column({ name: 'sender_id' }) senderId: string;
   @Column({ type: 'text' }) text: string;
-  @Column({ name: 'read_at', type: 'datetime', nullable: true }) readAt: Date;
-  @Column({ name: 'edited_at', type: 'datetime', nullable: true }) editedAt: Date;
-  @DeleteDateColumn({ name: 'deleted_at', type: 'datetime', nullable: true }) deletedAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @Column({ name: 'read_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) readAt: Date;
+  @Column({ name: 'edited_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) editedAt: Date;
+  @DeleteDateColumn({ name: 'deleted_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) deletedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('ratings')
@@ -159,7 +160,7 @@ export class Rating {
   @Column({ name: 'job_id', nullable: true }) jobId: string;
   @Column({ type: 'float' }) score: number;
   @Column({ type: 'text', nullable: true }) comment: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('plans')
@@ -182,8 +183,8 @@ export class Subscription {
   status: SubscriptionStatus;
   @Column({ nullable: true, length: 30 }) provider: string;
   @Column({ name: 'provider_ref', nullable: true, length: 255 }) providerRef: string;
-  @Column({ name: 'current_period_end', type: 'datetime', nullable: true }) currentPeriodEnd: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @Column({ name: 'current_period_end', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) currentPeriodEnd: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('files')
@@ -195,7 +196,7 @@ export class FileRecord {
   @Column({ name: 'mime_type', length: 100 }) mimeType: string;
   @Column({ name: 'size_bytes' }) sizeBytes: number;
   @Column({ default: false }) public: boolean;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('notifications')
@@ -207,8 +208,8 @@ export class Notification {
   @Column({ length: 150 }) title: string;
   @Column({ type: 'text', nullable: true }) body: string;
   @Column({ type: 'simple-json' }) data: Record<string, unknown>;
-  @Column({ name: 'read_at', type: 'datetime', nullable: true }) readAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @Column({ name: 'read_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) readAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('push_tokens')
@@ -216,7 +217,7 @@ export class PushToken {
   @PrimaryColumn({ name: 'user_id' }) userId: string;
   @PrimaryColumn() token: string;
   @Column({ length: 10 }) platform: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('oauth_accounts')
@@ -225,7 +226,7 @@ export class OauthAccount {
   @PrimaryColumn({ name: 'provider_id', length: 255 }) providerId: string;
   @Column({ name: 'user_id' }) userId: string;
   @Column({ nullable: true, length: 255 }) email: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('refresh_sessions')
@@ -234,10 +235,10 @@ export class RefreshSession {
   @Column({ name: 'user_id' }) userId: string;
   @Column({ name: 'token_hash', unique: true, length: 255 }) tokenHash: string;
   @Column({ name: 'family_id' }) familyId: string;
-  @Column({ name: 'expires_at', type: 'datetime' }) expiresAt: Date;
-  @Column({ name: 'revoked_at', type: 'datetime', nullable: true }) revokedAt: Date;
+  @Column({ name: 'expires_at', type: TIMESTAMP_COLUMN_TYPE }) expiresAt: Date;
+  @Column({ name: 'revoked_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) revokedAt: Date;
   @Column({ name: 'replaced_by', nullable: true }) replacedBy: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('password_reset_tokens')
@@ -245,9 +246,9 @@ export class PasswordResetToken {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column({ name: 'user_id' }) userId: string;
   @Column({ name: 'token_hash', unique: true, length: 255 }) tokenHash: string;
-  @Column({ name: 'expires_at', type: 'datetime' }) expiresAt: Date;
-  @Column({ name: 'used_at', type: 'datetime', nullable: true }) usedAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @Column({ name: 'expires_at', type: TIMESTAMP_COLUMN_TYPE }) expiresAt: Date;
+  @Column({ name: 'used_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) usedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('audit_logs')
@@ -259,7 +260,7 @@ export class AuditLog {
   @Column({ name: 'target_id', nullable: true }) targetId: string;
   @Column({ type: 'simple-json' }) meta: Record<string, unknown>;
   @Column({ type: 'varchar', nullable: true, length: 45 }) ip: string;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 @Entity('search_outbox')
@@ -268,8 +269,8 @@ export class SearchOutbox {
   @Column({ length: 20 }) entity: string;
   @Column({ name: 'entity_id' }) entityId: string;
   @Column({ length: 10 }) op: string;
-  @Column({ name: 'processed_at', type: 'datetime', nullable: true }) processedAt: Date;
-  @CreateDateColumn({ name: 'created_at', type: 'datetime' }) createdAt: Date;
+  @Column({ name: 'processed_at', type: TIMESTAMP_COLUMN_TYPE, nullable: true }) processedAt: Date;
+  @CreateDateColumn({ name: 'created_at', type: TIMESTAMP_COLUMN_TYPE }) createdAt: Date;
 }
 
 /** Relación útil para el chat: participantes y mensajes se consultan por hilo. */

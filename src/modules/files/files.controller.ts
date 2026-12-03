@@ -19,6 +19,9 @@ import { CurrentUser } from '../../common/decorators';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { FilesService } from './files.service';
 
+// Vercel limita el body de una Function a 4.5 MB; en Vercel conviene UPLOAD_MAX_MB=4.
+const MAX_UPLOAD_BYTES = Number(process.env.UPLOAD_MAX_MB ?? 10) * 1024 * 1024;
+
 @UseGuards(JwtAuthGuard)
 @Controller('files')
 export class FilesController {
@@ -29,7 +32,7 @@ export class FilesController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: multer.memoryStorage(),
-      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
     }),
   )
   upload(

@@ -36,6 +36,7 @@ export class UsersService {
     const patch: Partial<User> = {};
     if (dto.name !== undefined) patch.name = dto.name;
     if (dto.title !== undefined) patch.title = dto.title;
+    if (dto.phone !== undefined) patch.phone = dto.phone;
     if (dto.bio !== undefined) patch.bio = dto.bio;
     if (dto.location !== undefined) patch.location = dto.location;
     if (dto.lat !== undefined) patch.lat = dto.lat;

@@ -7,18 +7,17 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { createReadStream, existsSync, mkdirSync, writeFileSync } from 'fs';
-import { basename, dirname, join } from 'path';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
+import { apiPrefix } from '../../common/api-prefix';
 import { FileRecord } from '../../database/entities';
+import { StorageService } from './storage.service';
 
 const ALLOWED: Record<string, string[]> = {
   cv: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
   avatar: ['image/jpeg', 'image/png', 'image/webp'],
   job_image: ['image/jpeg', 'image/png', 'image/webp'],
 };
-const MAX_BYTES = 10 * 1024 * 1024;
 
 @Injectable()
 export class FilesService {
@@ -26,6 +25,7 @@ export class FilesService {
     @InjectRepository(FileRecord) private readonly files: Repository<FileRecord>,
     private readonly config: ConfigService,
     private readonly jwt: JwtService,
+    private readonly storage: StorageService,
   ) {}
 
   async upload(userId: string, kind: string, file: Express.Multer.File) {
@@ -33,32 +33,37 @@ export class FilesService {
     if (!ALLOWED[kind].includes(file.mimetype)) {
       throw new BadRequestException(`Tipo no permitido: ${file.mimetype}`);
     }
-    if (file.size > MAX_BYTES) throw new BadRequestException('Archivo demasiado grande (máx. 10 MB)');
+    if (file.size > this.maxBytes) {
+      throw new BadRequestException(`Archivo demasiado grande (máx. ${this.maxMb} MB)`);
+    }
 
     const ext = file.mimetype.split('/')[1].replace('+', '-').slice(0, 10);
     const storageKey = `${kind}/${randomUUID()}.${ext}`;
-    const target = this.pathFor(storageKey);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, file.buffer);
-
     const isPublic = kind !== 'cv';
+    const persistedKey = await this.storage.save(
+      storageKey,
+      file.buffer,
+      file.mimetype,
+    );
+
     const saved = await this.files.save(
       this.files.create({
         ownerId: userId,
         kind,
-        storageKey,
+        storageKey: persistedKey,
         mimeType: file.mimetype,
         sizeBytes: file.size,
         public: isPublic,
       }),
     );
 
+    const prefix = apiPrefix();
     return {
       id: saved.id,
       kind: saved.kind,
       url: isPublic
-        ? `/v1/files/${saved.id}/raw`
-        : `/v1/files/${saved.id}/download?token=${this.signToken(saved.id)}`,
+        ? `/${prefix}/files/${saved.id}/raw`
+        : `/${prefix}/files/${saved.id}/download?token=${this.signToken(saved.id)}`,
       signed: !isPublic,
     };
   }
@@ -79,9 +84,8 @@ export class FilesService {
       }
     }
 
-    const path = this.pathFor(record.storageKey);
-    if (!existsSync(path)) throw new NotFoundException('Archivo no disponible');
-    return { file: new StreamableFile(createReadStream(path)), mimeType: record.mimeType };
+    const stream = await this.storage.open(record.storageKey);
+    return { file: new StreamableFile(stream), mimeType: record.mimeType };
   }
 
   private signToken(fileId: string): string {
@@ -94,10 +98,11 @@ export class FilesService {
     );
   }
 
-  private pathFor(storageKey: string): string {
-    const root = this.config.get<string>('LOCAL_STORAGE_PATH') ?? './storage';
-    // storageKey se genera internamente; igualmente se blinda contra path traversal.
-    const safe = basename(dirname(storageKey)) + '/' + basename(storageKey);
-    return join(root, safe);
+  private get maxMb(): number {
+    return Number(this.config.get('UPLOAD_MAX_MB') ?? 10);
+  }
+
+  private get maxBytes(): number {
+    return this.maxMb * 1024 * 1024;
   }
 }

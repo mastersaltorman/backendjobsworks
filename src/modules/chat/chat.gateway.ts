@@ -8,6 +8,8 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { IsString } from 'class-validator';
+import { apiPrefix } from '../../common/api-prefix';
+import { corsCredentials, corsOriginOption } from '../../common/cors';
 import { ChatService } from './chat.service';
 
 class SocketMessageDto {
@@ -19,11 +21,13 @@ class SocketJoinDto {
   @IsString() thread_id: string;
 }
 
+const socketOrigin = corsOriginOption();
+
 @WebSocketGateway({
-  namespace: '/v1/ws/chat',
+  namespace: `/${apiPrefix()}/ws/chat`,
   cors: {
-    origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3001').split(','),
-    credentials: true,
+    origin: socketOrigin,
+    credentials: corsCredentials(socketOrigin),
   },
 })
 export class ChatGateway implements OnGatewayConnection {

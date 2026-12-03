@@ -11,10 +11,10 @@ Documento de diseño **y contrato canónico** del backend de **ChambaYa** (búsq
 ### 1.1 Backend
 
 - **Node.js 22+ (probado con 24.13) + TypeScript + NestJS 11**: modular, validación, JWT y WebSockets nativos.
-- **REST + WebSockets (Socket.IO)**. GraphQL queda fuera del MVP.
-- **Persistencia local: SQLite embebido con `sql.js`** mediante TypeORM (`type: 'sqljs'`, `autoSave: true`). No requiere servidor de base de datos, compilación nativa ni Docker.
+- **REST + WebSockets (Socket.IO) opcionales**. GraphQL queda fuera del MVP.
+- **Persistencia local: SQLite embebido con `sql.js`** mediante TypeORM (`type: 'sqljs'`, `autoSave: true`). No requiere servidor de base de datos, compilación nativa ni Docker. En producción se puede usar PostgreSQL con `DATABASE_URL` (Neon, Supabase, RDS…).
 - Búsqueda geoespacial con **Haversine en JavaScript** (`src/common/geo.ts`), sin PostGIS.
-- Archivos en directorio local (`LOCAL_STORAGE_PATH`), con URLs firmadas para archivos privados.
+- Archivos en directorio local (`LOCAL_STORAGE_PATH`) o **Vercel Blob** (`STORAGE_DRIVER=blob`), con URLs firmadas para archivos privados.
 - Push FCM **best-effort**; si no hay credenciales, la notificación in-app igual se persiste.
 
 ### 1.2 Lo que NO hace falta para arrancar
@@ -35,12 +35,14 @@ npm install
 npm run start:dev
 ```
 
+Para **producción en Vercel** sí hacen falta servicios gestionados: PostgreSQL (`DATABASE_URL`) para persistencia y Vercel Blob para archivos. El filesystem de las Functions es efímero. El adapter de Socket.IO de NestJS no corre en Vercel Functions; allí se usa chat por REST/polling (`ENABLE_WEBSOCKETS=false`). Guía: [`DEPLOY.md`](./DEPLOY.md).
+
 ### 1.3 Seguridad
 
 - JWT access (15 min) + refresh (7 días) con **hash en DB, rotación y detección de reuso** por `family_id`.
 - OAuth2 (Google y Apple), contraseñas con **argon2id**.
 - Rate limiting en memoria: auth 10 req/min, apply 5/min, upload 10/min, global 100/min.
-- CORS configurable, Helmet, validación con `class-validator` + `class-transformer`.
+- CORS configurable (en producción exige lista explícita en `CORS_ORIGIN`), Helmet, validación con `class-validator` + `class-transformer`.
 - **Autorización a nivel de objeto** (dueño de job/thread/application), no solo por rol.
 
 ---
@@ -218,7 +220,7 @@ distancia_m = 2 * R * asin(sqrt(sin²(Δlat/2) + cos(lat1)cos(lat2)sin²(Δlng/2
 - Web: refresh en cookie `httpOnly; secure; sameSite=strict`. Móvil: `flutter_secure_storage`; **nunca** cookie en Flutter.
 - Argon2id con parámetros configurables; password reset con token de un solo uso y TTL de 30 min.
 - RBAC por rol **+ guardas de propiedad** en cada recurso (`owner_id`, `candidate_id`, `company_id`). Sin esto hay IDOR.
-- Rate limiting: auth 10 req/min, apply 5/min, upload 10/min, global 100/min.
+- Rate limiting: auth 10 req/min, apply 5/min, upload 10/min, global 100/min. En Vercel es por instancia (memoria), no global.
 - CVs **nunca** en CDN público: storage local privado + URL firmada de 5 min. Avatares e imágenes de empleo son públicos.
 - Sanitización de MIME, límite 10 MB, Helmet/CSP, CORS por dominio, HTTPS y HSTS en producción.
 - `audit_logs` para login, registro, cambio de estado, publicación y borrado.

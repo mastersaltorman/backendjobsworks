@@ -1,12 +1,19 @@
+import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { apiPrefix } from './common/api-prefix';
+import { corsCredentials, corsOriginOption } from './common/cors';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Detrás del proxy de Vercel (y de cualquier reverse proxy) para IPs y rate limit.
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -15,26 +22,20 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const isDev = (process.env.NODE_ENV ?? 'development') !== 'production';
-  const allowedOrigins = (process.env.CORS_ORIGIN ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  const hasWildcard = allowedOrigins.includes('*');
-  const reflectAnyOrigin = isDev && (allowedOrigins.length === 0 || hasWildcard);
-
+  const origin = corsOriginOption();
   app.enableCors({
     // En dev refleja cualquier Origin; en prod solo los configurados.
-    origin: reflectAnyOrigin ? true : hasWildcard ? '*' : allowedOrigins,
+    origin,
     // '*' con credentials=true es inválido en navegadores.
-    credentials: reflectAnyOrigin || !hasWildcard,
+    credentials: corsCredentials(origin),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'X-Requested-With'],
     exposedHeaders: ['Content-Disposition'],
     optionsSuccessStatus: 204,
   });
 
-  app.setGlobalPrefix(process.env.API_PREFIX ?? 'v1');
+  const prefix = apiPrefix();
+  app.setGlobalPrefix(prefix);
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -59,11 +60,11 @@ async function bootstrap(): Promise<void> {
     )
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('v1/docs', app, document, {
-    jsonDocumentUrl: 'v1/docs-json',
+  SwaggerModule.setup(`${prefix}/docs`, app, document, {
+    jsonDocumentUrl: `${prefix}/docs-json`,
     customSiteTitle: 'ChambaYa API — Docs',
   });
-  // Alias estilo FastAPI: /docs y /openapi.json (independientes del prefijo /v1).
+  // Alias estilo FastAPI: /docs y /openapi.json (independientes del prefijo).
   SwaggerModule.setup('docs', app, document, {
     jsonDocumentUrl: 'openapi.json',
     customSiteTitle: 'ChambaYa API — Docs',
@@ -71,7 +72,8 @@ async function bootstrap(): Promise<void> {
 
   const port = Number(process.env.PORT ?? 3001);
   await app.listen(port);
-  console.log(`ChambaYa API escuchando en http://localhost:${port}${process.env.API_PREFIX ?? '/v1'}`);
+  const baseUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : `http://localhost:${port}`;
+  console.log(`ChambaYa API escuchando en ${baseUrl}/${prefix}`);
 }
 
 void bootstrap();
