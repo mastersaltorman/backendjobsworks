@@ -4,7 +4,7 @@
   "regions": ["iad1"],
   "functions": {
     "src/main.ts": {
-      "includeFiles": ["BACKEND.md", "HANDOFF.md", "README.md", "dist/docs-content/**"]
+      "includeFiles": "dist/docs-content/**"
     }
   }
 }

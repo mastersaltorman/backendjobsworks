@@ -42,6 +42,17 @@ Convertir la app Flutter de un prototipo con `MockData` en un cliente real del b
 
 Respuesta: `{ access_token, refresh_token, token_type: "Bearer" }`. Enviar `Authorization: Bearer <access_token>`.
 
+**La app no tiene registro público** (prototipo). Usar las cuentas demo creadas por `npm run seed:demo`:
+
+| Tipo | Email | Contraseña |
+|---|---|---|
+| Candidato | `candidato@chambaya.com` | `Chamba123!` |
+| Comercio | `comercio@chambaya.com` | `Chamba123!` |
+| Repartidor | `repartidor@chambaya.com` | `Chamba123!` |
+
+No agregar pantallas de registro en la app: las cuentas se administran desde el backend.
+
+
 ### Endpoints principales
 - `GET /v1/jobs?q=&category=&type=&lat=&lng=&radius=&page=&limit=` — reemplaza a `/jobs/nearby`.
 - `GET /v1/jobs/:id` · `POST /v1/jobs` · `PATCH /v1/jobs/:id` · `DELETE /v1/jobs/:id` (solo empresa).
@@ -60,7 +71,7 @@ Paginación siempre `{ items, page, limit, total }`. Errores `{ error: { code, m
 
 ### Entorno de producción (Vercel)
 
-- `API_URL` se inyecta con `--dart-define=API_URL=https://TU-PROYECTO.vercel.app/v1`. Nunca hardcodear.
+- `API_BASE_URL` se inyecta con `--dart-define=API_BASE_URL=https://TU-PROYECTO.vercel.app/v1` (la app lee esa constante). Si no se define, en móvil cae al backend local por LAN y en web a `localhost`.
 - `GET /v1/health` devuelve `realtime: "rest" | "socket"`. En Vercel es `"rest"`: **no abras Socket.IO**; usá polling REST cada 3–5 s en la pantalla de chat y deduplicá por `message.id`.
 - En Vercel el body máximo de un upload es 4.5 MB. Validá el tamaño en la app antes de subir.
 - Si la app corre en Flutter web, el origin debe estar en `CORS_ORIGIN` del backend.

@@ -28,6 +28,26 @@ API: `http://localhost:3001/v1` · Health: `/v1/health` y `/v1/health/ready`.
 
 `start`, `start:dev` y `start:prod` ejecutan `npm run migrate` antes de arrancar. La migración es idempotente: crea/actualiza el esquema con TypeORM y siembra los planes.
 
+## Usuarios demo (prototipo)
+
+La app **no expone registro público**. Para probar cada tipo de cuenta hay usuarios ya creados:
+
+| Tipo | Email | Contraseña |
+|---|---|---|
+| Candidato | `candidato@chambaya.com` | `Chamba123!` |
+| Comercio | `comercio@chambaya.com` | `Chamba123!` |
+| Repartidor | `repartidor@chambaya.com` | `Chamba123!` |
+
+```powershell
+npm run seed:demo
+```
+
+Ese comando **borra los usuarios actuales y sus datos asociados** (jobs, postulaciones, chats, favoritos, etc.), deja los planes y recrea las tres cuentas. Es idempotente: podés correrlo de nuevo cuando quieras volver al estado limpio.
+
+- Cambiar la contraseña: definí `DEMO_PASSWORD` antes de ejecutar el script.
+- En producción/Vercel exige `--force` para evitar borrados accidentales.
+- `POST /v1/auth/register` sigue existiendo en la API, pero la app ya no lo usa.
+
 ## Despliegue en Vercel
 
 Guía completa: [`DEPLOY.md`](./DEPLOY.md). Resumen:

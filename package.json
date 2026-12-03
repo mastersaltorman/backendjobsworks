@@ -10,6 +10,7 @@
     "start:dev": "npm run migrate && nest start --watch",
     "start:prod": "npm run migrate && node dist/main",
     "migrate": "ts-node src/database/migrate.ts",
+    "seed:demo": "ts-node src/database/seed-demo-users.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "engines": {

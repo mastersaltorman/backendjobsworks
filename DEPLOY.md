@@ -173,7 +173,7 @@ También:
 La URL base debe incluir el prefijo:
 
 ```powershell
-flutter run --dart-define=API_URL=https://TU-PROYECTO.vercel.app/v1
+flutter run --dart-define=API_BASE_URL=https://TU-PROYECTO.vercel.app/v1
 ```
 
 - **REST:** funciona igual que en local.
@@ -229,7 +229,7 @@ No se agregó Redis: con una sola instancia de Socket.IO alcanza. Si escalás a 
 | Blob responde 403 | `BLOB_ACCESS` no coincide con el store (privado vs público) o el store no está conectado al proyecto. |
 | CORS bloquea Flutter web | Agregá el origin exacto a `CORS_ORIGIN` (sin barra final) y redeployá. |
 | WebSocket 404 | Es esperado con `ENABLE_WEBSOCKETS=false`; usá REST/polling. |
-| `/v1/docs/contract` responde 404 | El build no corrió `postbuild` o los `.md` no entraron al bundle. Verificá que `scripts/copy-docs.js` esté en el repo y que `vercel.json` mantenga `functions["src/main.ts"].includeFiles` con `BACKEND.md`, `HANDOFF.md`, `README.md` y `dist/docs-content/**`. |
+| `/v1/docs/contract` responde 404 | El build no corrió `postbuild` o los `.md` no entraron al bundle. Verificá que `scripts/copy-docs.js` esté en el repo y que `vercel.json` mantenga `functions["src/main.ts"].includeFiles` como **string**: `"dist/docs-content/**"` (no un array). |
 
 ---
 
