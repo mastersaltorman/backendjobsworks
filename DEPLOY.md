@@ -1,8 +1,8 @@
 # Despliegue en Vercel
 
-Esta guía deja el backend ChambaYa corriendo en Vercel con **PostgreSQL gestionado** y **Vercel Blob**. El modo local sigue igual: SQLite embebido y carpeta `./storage`, sin Docker ni servicios externos.
+Esta guía deja el backend ChambaYa corriendo en Vercel con **SQLite embebido** (sin servicios externos) y **Vercel Blob** opcional para archivos. El modo local usa exactamente la misma base: `./chambaya.sqlite`.
 
-> **Resumen:** Vercel no puede persistir el `chambaya.sqlite` ni los archivos de `./storage`, y el adapter de Socket.IO de NestJS no corre dentro de una Function. Por eso el deploy usa Neon (o cualquier Postgres) + Vercel Blob, y el chat funciona por REST/polling (`ENABLE_WEBSOCKETS=false`). Para Socket.IO real hace falta un servidor Node persistente (Render, Railway, Fly.io, etc.); ver [alternativa](#alternativa-con-socketio-real).
+> **Resumen:** en una Function de Vercel solo se puede escribir en `/tmp`, y ese directorio es efímero. La demo usa `chambaya.sqlite` ahí y siembra planes y cuentas demo en cada arranque. Si necesitás que los datos persistan, agregá `DATABASE_URL` (cualquier PostgreSQL): el código cambia solo. El adapter de Socket.IO no corre dentro de una Function; el chat funciona por REST/polling (`ENABLE_WEBSOCKETS=false`).
 
 ---
 
@@ -10,29 +10,27 @@ Esta guía deja el backend ChambaYa corriendo en Vercel con **PostgreSQL gestion
 
 | Pieza | Local | Vercel |
 |---|---|---|
-| Base de datos | `sql.js` → `./chambaya.sqlite` | PostgreSQL vía `DATABASE_URL` (Neon recomendado) |
+| Base de datos | `sql.js` → `./chambaya.sqlite` | `sql.js` → `/tmp/chambaya.sqlite` (efímero) o PostgreSQL con `DATABASE_URL` |
 | Archivos | `./storage` | Vercel Blob (`BLOB_ACCESS=private`) |
 | Chat en tiempo real | Socket.IO en `/v1/ws/chat` | REST + polling (`ENABLE_WEBSOCKETS=false`) |
 | Proceso | `npm run start:dev` | Vercel Function (Fluid compute) |
-| Docs | `/docs`, `/openapi.json` | Igual; los `.md` se copian a `dist/docs-content` en el build |
+| Docs | `/docs`, `/openapi.json` | Igual; los `.md` van embebidos en el bundle |
 
-Sin `DATABASE_URL`, en local se usa SQLite. **En Vercel el arranque falla a propósito** si falta `DATABASE_URL`, para no escribir en un filesystem efímero.
+Sin `DATABASE_URL` se usa SQLite en los dos entornos. En Vercel el archivo va a `/tmp`: la demo funciona completa (login incluido), pero lo que se cree se pierde cuando la instancia se recicla.
 
 ---
 
-## 2. Crear la base en Neon
+## 2. Base de datos (opcional)
 
-1. Entrá a [neon.tech](https://neon.tech) y creá un proyecto.
-2. Elegí una región cercana a la región de Vercel (`iad1` → `us-east-1`).
-3. En **Connection string**, activá **Pooled connection** y copiá la URL. Se ve así:
+**No hace falta crear nada** para la demo: Vercel usa SQLite en `/tmp` y se siembra sola.
 
-   ```text
-   postgresql://usuario:password@ep-xxx-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require
-   ```
+Si querés que los datos persistan entre arranques, agregá cualquier PostgreSQL:
 
-4. Guardala como `DATABASE_URL`. El pooler es importante en serverless: muchas instancias abren pocas conexiones cada una.
+1. Copiá su URL *pooled* (Supabase, Vercel Postgres, RDS, Railway, etc.).
+2. Guardala como `DATABASE_URL` en el proyecto de Vercel.
+3. Si es gestionado, dejá `DB_SSL=true`.
 
-> También sirve Supabase, RDS, Railway Postgres o un Postgres propio. Solo necesitás una URL y, si es gestionado, TLS (`DB_SSL=true`).
+> No hay que correr migraciones desde tu PC: con `DB_SYNCHRONIZE=true` el esquema se crea en el arranque.
 
 ---
 
@@ -58,10 +56,16 @@ Configuralas en **Project → Settings → Environment Variables** o con `vercel
 
 | Variable | Ejemplo / valor | Notas |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://...-pooler.../neondb?sslmode=require` | Usar la URL *pooled* de Neon |
 | `JWT_SECRET` | `openssl rand -base64 48` | Mínimo 16 caracteres; no reutilizar el de dev |
 | `JWT_REFRESH_SECRET` | `openssl rand -base64 48` | Distinto de `JWT_SECRET` |
-| `CORS_ORIGIN` | `https://app.tudominio.com` | Lista separada por comas; sin barra final |
+| `CORS_ORIGIN` | `https://app.tudominio.com` o `*` | Lista separada por comas; sin barra final |
+
+### Base de datos
+
+| Variable | Notas |
+|---|---|
+| `DATABASE_URL` | Opcional. Sin ella se usa SQLite en `/tmp` (demo). Con ella, PostgreSQL persistente |
+| `DB_SSL` | `true` para Postgres gestionado; se ignora con SQLite |
 
 ### Recomendadas
 
@@ -95,16 +99,16 @@ No subas secretos al repo. `.env`, `.env.local` y `.env.production` están ignor
 
 ## 5. Inicializar el esquema
 
-**No hay que correr nada desde tu PC.** Dejá `DB_SYNCHRONIZE=true` en el primer deploy: en el arranque de la Function, TypeORM crea/actualiza las tablas y el `DatabaseSeeder` siembra los planes (`Básico`, `Premium`, `Enterprise`) y las cuentas demo (`candidato@`, `comercio@`, `repartidor@chambaya.com`). Todo es idempotente.
+**No hay que correr nada desde tu PC.** Con `DB_SYNCHRONIZE=true`, en el arranque de la Function TypeORM crea las tablas y el `DatabaseSeeder` siembra los planes (`Básico`, `Premium`, `Enterprise`) y las cuentas demo (`candidato@`, `comercio@`, `repartidor@chambaya.com`). Todo es idempotente: si la cuenta ya existe, no se toca.
 
 Verificá con `GET /v1/health/ready` y después probá un login contra `/v1/auth/login`.
 
-> Para producción real conviene pasar a migraciones versionadas y `DB_SYNCHRONIZE=false`. Para esta demo, `synchronize` alcanza.
+> Con SQLite en `/tmp`, cada instancia nueva vuelve a sembrar y pierde lo creado. Es el costo de no usar una base externa. Si la demo necesita persistencia, agregá `DATABASE_URL`.
 
-Para **resetear** los datos (borrar usuarios, jobs, postulaciones, chats, etc.) sí hace falta ejecutar el script apuntando a la base remota, porque borra datos a propósito:
+Para **resetear** una base PostgreSQL (borra usuarios, jobs, postulaciones, chats, etc.) sí hay que ejecutar el script contra esa base:
 
 ```powershell
-$env:DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
+$env:DATABASE_URL="postgresql://..."
 $env:DB_SSL="true"
 npm run seed:demo -- --force
 ```
@@ -192,10 +196,10 @@ flutter run --dart-define=API_BASE_URL=https://TU-PROYECTO.vercel.app/v1
 | Body de Function | 4.5 MB. `UPLOAD_MAX_MB=4` evita errores confusos. |
 | Socket.IO | El adapter de NestJS necesita un servidor HTTP persistente. Vercel soporta WebSockets crudos, pero no este adapter. `ENABLE_WEBSOCKETS=false`. |
 | Rate limit | `@nestjs/throttler` es en memoria: cada instancia cuenta por separado. Para límites globales hace falta Redis/Upstash (no implementado). |
-| Cold start | Neon free puede auto-suspender; el primer request tarda más. Mantené el pool chico. |
+| Cold start | La primera request compila y siembra; tarda unos segundos. |
 | Tareas en background | No hay worker ni cron en este backend. Las notificaciones push son best-effort en el request. |
 | `synchronize` | No debe quedar activo en producción a largo plazo. |
-| Región | `vercel.json` usa `iad1`. Si cambiás la región de Neon, cambiá también `regions`. |
+| Región | `vercel.json` usa `iad1`. Si usás Postgres externo, elegí la región más cercana. |
 
 ---
 
@@ -216,10 +220,8 @@ No se agregó Redis: con una sola instancia de Socket.IO alcanza. Si escalás a 
 
 | Síntoma | Causa / solución |
 |---|---|
-| `DATABASE_URL es obligatoria en Vercel` | Falta la variable o se agregó después del build. Cargala y redeployá. |
-| `type "datetime" does not exist` | El deploy se compiló sin `DATABASE_URL`. Verificá la variable en Production/Preview y redeployá sin caché. |
-| `relation "users" does not exist` | Dejá `DB_SYNCHRONIZE=true` y redeployá: el arranque crea el esquema. |
 | Login demo responde 401 con `Chamba123!` | La cuenta no se creó en ese arranque o `DEMO_PASSWORD` cambió después. Revisá los logs de la Function (`Planes verificados. Cuentas demo creadas: N`) y redeployá. |
+| Datos creados desaparecen | Es SQLite en `/tmp`: efímero por instancia. Agregá `DATABASE_URL` para persistir. |
 | `self-signed certificate` | `DB_SSL=true` para Postgres gestionado; `false` solo para Postgres local. |
 | Upload responde 413 | Superaste los 4.5 MB de Vercel. Bajá `UPLOAD_MAX_MB` o implementá subida directa a Blob. |
 | Upload responde 503 | No hay store de Blob conectado ni `BLOB_READ_WRITE_TOKEN`. |
@@ -233,5 +235,5 @@ No se agregó Redis: con una sola instancia de Socket.IO alcanza. Si escalás a 
 ## 11. Rollback
 
 - **Código:** Vercel → Deployments → **Instant Rollback** a un deploy anterior.
-- **Esquema:** `synchronize` no borra columnas por defecto, pero puede alterarlas. Antes de cambios de entidades en producción, sacá un backup/snapshot en Neon.
+- **Esquema:** `synchronize` no borra columnas por defecto, pero puede alterarlas. Antes de cambios de entidades sobre PostgreSQL, sacá un backup.
 - **Archivos:** los blobs no se borran al hacer rollback. Si cambiás de store, quedan en el anterior.

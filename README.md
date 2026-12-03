@@ -48,11 +48,10 @@ La app **no expone registro público**. Para probar cada tipo de cuenta hay usua
 
 Guía completa: [`DEPLOY.md`](./DEPLOY.md). Resumen:
 
-1. Crear un Postgres gestionado y copiar la URL *pooled* en `DATABASE_URL`.
-2. Crear un store de **Vercel Blob** privado y conectarlo al proyecto (`BLOB_ACCESS=private`).
-3. Configurar `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`, `DB_SYNCHRONIZE=true` y `ENABLE_WEBSOCKETS=false`.
-4. Importar el repo en Vercel; `vercel.json` ya fija `framework: nestjs` y el build es `npm run build`.
-5. Deployar. El esquema, los planes y las cuentas demo se crean solos en el primer arranque.
+1. Crear un store de **Vercel Blob** privado y conectarlo al proyecto (`BLOB_ACCESS=private`). Si no subís archivos, podés saltearlo.
+2. Configurar `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN=*`, `DB_SYNCHRONIZE=true` y `ENABLE_WEBSOCKETS=false`.
+3. Importar el repo en Vercel; `vercel.json` ya fija `framework: nestjs` y el build es `npm run build`.
+4. Deployar. SQLite en `/tmp`, el esquema, los planes y las cuentas demo se crean solos en el arranque.
 
 En Vercel el chat funciona por REST/polling. Socket.IO requiere un servidor Node persistente (Render, Railway, Fly.io); ver la alternativa en `DEPLOY.md`.
 
@@ -125,7 +124,7 @@ LOCAL_STORAGE_PATH=./storage
 CORS_ORIGIN=*
 
 # Producción / Vercel
-# DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require
+# DATABASE_URL=postgresql://usuario:password@host:5432/base?sslmode=require
 # DB_SSL=true
 # STORAGE_DRIVER=blob
 # BLOB_ACCESS=private

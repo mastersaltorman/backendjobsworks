@@ -7,7 +7,7 @@ import { seedPlans } from './seed';
  * Migración idempotente: crea/actualiza el esquema y siembra los planes.
  *
  * - Local: escribe en `SQLITE_PATH` (por defecto `./chambaya.sqlite`).
- * - Con `DATABASE_URL`: aplica el esquema en PostgreSQL (útil para preparar Neon
+ * - Con `DATABASE_URL`: aplica el esquema en PostgreSQL (útil para una base remota
  *   antes del primer deploy: `npm run migrate`).
  */
 async function run(): Promise<void> {

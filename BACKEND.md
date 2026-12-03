@@ -35,7 +35,7 @@ npm install
 npm run start:dev
 ```
 
-Para **producción en Vercel** sí hacen falta servicios gestionados: PostgreSQL (`DATABASE_URL`) para persistencia y Vercel Blob para archivos. El filesystem de las Functions es efímero. El adapter de Socket.IO de NestJS no corre en Vercel Functions; allí se usa chat por REST/polling (`ENABLE_WEBSOCKETS=false`). Guía: [`DEPLOY.md`](./DEPLOY.md).
+Para **producción en Vercel** la demo funciona sin servicios externos: SQLite en `/tmp` y cuentas demo sembradas en cada arranque. Para persistencia real se agrega `DATABASE_URL` (PostgreSQL) y archivos en Vercel Blob. El adapter de Socket.IO de NestJS no corre en Vercel Functions; allí se usa chat por REST/polling (`ENABLE_WEBSOCKETS=false`). Guía: [`DEPLOY.md`](./DEPLOY.md).
 
 ### 1.3 Seguridad
 

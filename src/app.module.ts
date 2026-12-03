@@ -29,7 +29,7 @@ import { DatabaseSeeder } from './database/database.seeder';
         PORT: Joi.number().default(3001),
         API_PREFIX: Joi.string().default('v1'),
         SQLITE_PATH: Joi.string().default('./chambaya.sqlite'),
-        // Producción: PostgreSQL gestionado (Neon, Supabase, RDS...). Si falta, se usa SQLite local.
+        // Con DATABASE_URL: PostgreSQL. Sin ella: SQLite (./chambaya.sqlite o /tmp en Vercel).
         DATABASE_URL: Joi.string().allow('').optional(),
         DB_SSL: Joi.string().valid('true', 'false').default('true'),
         DB_SYNCHRONIZE: Joi.string().valid('true', 'false').default('true'),

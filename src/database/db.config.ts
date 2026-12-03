@@ -4,12 +4,28 @@ import { ALL_ENTITIES } from './entities';
 /**
  * Configuración de base de datos.
  *
- * - Con `DATABASE_URL` usa PostgreSQL (Neon, Supabase, RDS, etc.).
- * - Sin `DATABASE_URL` usa SQLite embebido (`sql.js`), el modo local.
+ * - Con `DATABASE_URL` usa PostgreSQL (cualquier proveedor gestionado).
+ * - Sin `DATABASE_URL` usa SQLite embebido (`sql.js`), que es la base de la demo.
  *
- * El modo local no necesita servicios externos. Vercel sí requiere una base
- * persistente porque el filesystem de las Functions es efímero.
+ * En Vercel no hay disco persistente: solo se puede escribir en `/tmp`, que es
+ * efímero y por instancia. La demo usa SQLite ahí y vuelve a sembrar planes y
+ * cuentas demo en cada arranque. Si más adelante configurás `DATABASE_URL`, los
+ * datos pasan a persistir en PostgreSQL sin cambiar código.
  */
+function sqliteOptions(
+  env: NodeJS.ProcessEnv,
+  location: string,
+  synchronize: boolean,
+): TypeOrmModuleOptions {
+  return {
+    type: 'sqljs',
+    location,
+    autoSave: true,
+    entities: ALL_ENTITIES,
+    synchronize,
+  };
+}
+
 export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): TypeOrmModuleOptions {
   const databaseUrl = env.DATABASE_URL?.trim();
   const synchronize = env.DB_SYNCHRONIZE !== 'false';
@@ -18,9 +34,9 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): Ty
     return {
       type: 'postgres',
       url: databaseUrl,
-      // Neon y la mayoría de Postgres gestionados usan TLS. DB_SSL=false para Postgres local.
+      // La mayoría de Postgres gestionados usan TLS. DB_SSL=false para Postgres local.
       ssl: env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
-      // Neon soporta gen_random_uuid() sin depender de uuid-ossp.
+      // Postgres moderno soporta gen_random_uuid() sin depender de uuid-ossp.
       uuidExtension: 'pgcrypto',
       entities: ALL_ENTITIES,
       synchronize,
@@ -36,17 +52,10 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): Ty
   }
 
   if (env.VERCEL) {
-    throw new Error(
-      'DATABASE_URL es obligatoria en Vercel: SQLite local no persiste en el filesystem serverless. ' +
-        'Configurá una base PostgreSQL (por ejemplo Neon) en las variables de entorno del proyecto.',
-    );
+    // `/tmp` es el único path escribible en una Function. Es efímero, pero la
+    // demo se siembra sola en cada arranque (DatabaseSeeder).
+    return sqliteOptions(env, env.SQLITE_PATH ?? '/tmp/chambaya.sqlite', synchronize);
   }
 
-  return {
-    type: 'sqljs',
-    location: env.SQLITE_PATH ?? './chambaya.sqlite',
-    autoSave: true,
-    entities: ALL_ENTITIES,
-    synchronize,
-  };
+  return sqliteOptions(env, env.SQLITE_PATH ?? './chambaya.sqlite', synchronize);
 }
