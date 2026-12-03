@@ -1,4 +1,7 @@
+import { mkdirSync } from 'fs';
+import { dirname, resolve } from 'path';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { isPathWritable, isServerlessRuntime } from '../common/runtime';
 import { ALL_ENTITIES } from './entities';
 
 /**
@@ -6,16 +9,45 @@ import { ALL_ENTITIES } from './entities';
  *
  * - Con `DATABASE_URL` usa PostgreSQL (cualquier proveedor gestionado).
  * - Sin `DATABASE_URL` usa SQLite nativo (`better-sqlite3`), que es la base de
- *   la demo. En local el archivo es `./chambaya.sqlite`; en Vercel va a `/tmp`
- *   (único directorio escribible en una Function) y se siembra en cada arranque.
+ *   la demo. En local el archivo es `./chambaya.sqlite`; en una Function de
+ *   Vercel va a `/tmp` (único directorio escribible) y se siembra en cada
+ *   arranque.
  */
 function sqliteOptions(location: string, synchronize: boolean): TypeOrmModuleOptions {
+  // better-sqlite3 no crea la carpeta destino; en `/tmp` ya existe, pero un
+  // SQLITE_PATH propio puede apuntar a una subcarpeta.
+  try {
+    mkdirSync(dirname(resolve(location)), { recursive: true });
+  } catch {
+    // Si no se puede crear, better-sqlite3 devolverá el error real.
+  }
+
   return {
     type: 'better-sqlite3',
     database: location,
     entities: ALL_ENTITIES,
     synchronize,
   };
+}
+
+/**
+ * Elige una ruta de SQLite que se pueda escribir.
+ *
+ * Clave para Vercel: el cwd es `/var/task` (solo lectura), así que
+ * `./chambaya.sqlite` falla con "unable to open database file". Si el path
+ * configurado no es escribible y estamos en serverless, usamos `/tmp`.
+ */
+export function resolveSqlitePath(env: NodeJS.ProcessEnv = process.env): string {
+  const explicit = env.SQLITE_PATH?.trim();
+  if (explicit && isPathWritable(explicit)) {
+    return explicit;
+  }
+
+  if (isServerlessRuntime(env)) {
+    return '/tmp/chambaya.sqlite';
+  }
+
+  return explicit || './chambaya.sqlite';
 }
 
 export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): TypeOrmModuleOptions {
@@ -43,9 +75,5 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): Ty
     };
   }
 
-  if (env.VERCEL) {
-    return sqliteOptions(env.SQLITE_PATH ?? '/tmp/chambaya.sqlite', synchronize);
-  }
-
-  return sqliteOptions(env.SQLITE_PATH ?? './chambaya.sqlite', synchronize);
+  return sqliteOptions(resolveSqlitePath(env), synchronize);
 }
