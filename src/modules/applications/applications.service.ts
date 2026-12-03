@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ApplicationStatus, JobStatus, JobType, NotificationType } from '../../common/enums';
 import { paginate } from '../../common/pagination.dto';
 import { Application, Job } from '../../database/entities';
@@ -67,7 +67,15 @@ export class ApplicationsService {
     if (query.status) qb.andWhere('a.status = :status', { status: query.status });
 
     const [items, total] = await qb.getManyAndCount();
-    return paginate(items.map((a) => this.serialize(a)), query.page, query.limit, total);
+    const jobIds = [...new Set(items.map((a) => a.jobId))];
+    const jobs = jobIds.length ? await this.jobs.findBy({ id: In(jobIds) }) : [];
+    const jobsById = new Map(jobs.map((job) => [job.id, job]));
+    return paginate(
+      items.map((a) => this.serialize(a, jobsById.get(a.jobId))),
+      query.page,
+      query.limit,
+      total,
+    );
   }
 
   async findForJob(jobId: string, ownerId: string, query: ApplicationsQueryDto) {
@@ -108,7 +116,7 @@ export class ApplicationsService {
     return job;
   }
 
-  private serialize(a: Application) {
+  private serialize(a: Application, job?: Job) {
     return {
       id: a.id,
       job_id: a.jobId,
@@ -116,6 +124,14 @@ export class ApplicationsService {
       status: a.status,
       cover_letter: a.coverLetter,
       cv_url: a.cvUrl,
+      job: job
+        ? {
+            id: job.id,
+            title: job.title,
+            company: job.company,
+            location: job.location,
+          }
+        : null,
       created_at: a.createdAt.toISOString(),
       updated_at: a.updatedAt.toISOString(),
     };

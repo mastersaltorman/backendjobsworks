@@ -1,9 +1,9 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { NotificationType } from '../../common/enums';
 import { paginate } from '../../common/pagination.dto';
-import { ChatThread, Message, ThreadParticipant } from '../../database/entities';
+import { ChatThread, Job, Message, ThreadParticipant, User } from '../../database/entities';
 import { NotificationsService } from '../notifications/notifications.service';
 import { QueryMessagesDto } from './dto/chat.dto';
 
@@ -13,6 +13,8 @@ export class ChatService {
     @InjectRepository(ChatThread) private readonly threads: Repository<ChatThread>,
     @InjectRepository(ThreadParticipant) private readonly participants: Repository<ThreadParticipant>,
     @InjectRepository(Message) private readonly messages: Repository<Message>,
+    @InjectRepository(User) private readonly users: Repository<User>,
+    @InjectRepository(Job) private readonly jobs: Repository<Job>,
     private readonly notifications: NotificationsService,
   ) {}
 
@@ -32,16 +34,35 @@ export class ChatService {
 
     const { entities, raw } = await qb.getRawAndEntities();
     const total = await qb.getCount();
+
+    const otherIds = entities.map((t) => (t.candidateId === userId ? t.companyId : t.candidateId));
+    const jobIds = entities.map((t) => t.jobId).filter((id): id is string => !!id);
+    const [users, jobs] = await Promise.all([
+      otherIds.length ? this.users.findBy({ id: In(otherIds) }) : Promise.resolve([]),
+      jobIds.length ? this.jobs.findBy({ id: In(jobIds) }) : Promise.resolve([]),
+    ]);
+    const usersById = new Map(users.map((u) => [u.id, u]));
+    const jobsById = new Map(jobs.map((j) => [j.id, j]));
+
     return paginate(
-      entities.map((t, i) => ({
-        id: t.id,
-        job_id: t.jobId,
-        candidate_id: t.candidateId,
-        company_id: t.companyId,
-        last_message: t.lastMessage,
-        unread_count: Number(raw[i]?.unread_count ?? 0),
-        updated_at: t.updatedAt.toISOString(),
-      })),
+      entities.map((t, i) => {
+        const otherId = t.candidateId === userId ? t.companyId : t.candidateId;
+        const other = usersById.get(otherId);
+        const job = t.jobId ? jobsById.get(t.jobId) : undefined;
+        return {
+          id: t.id,
+          job_id: t.jobId,
+          candidate_id: t.candidateId,
+          company_id: t.companyId,
+          other_id: otherId,
+          name: other?.name ?? 'Conversación',
+          role: job?.company ?? other?.title ?? (other?.role === 'business' ? 'Empresa' : 'Candidato'),
+          avatar_url: other?.avatarUrl ?? null,
+          last_message: t.lastMessage,
+          unread_count: Number(raw[i]?.unread_count ?? 0),
+          updated_at: t.updatedAt.toISOString(),
+        };
+      }),
       query.page,
       query.limit,
       total,
@@ -61,7 +82,7 @@ export class ChatService {
 
     const items = await qb.getMany();
     return paginate(
-      items.reverse().map((m) => this.serializeMessage(m)),
+      items.reverse().map((m) => this.serializeMessage(m, userId)),
       query.page,
       query.limit,
       items.length,
@@ -97,7 +118,7 @@ export class ChatService {
       );
     }
 
-    return this.serializeMessage(message);
+    return this.serializeMessage(message, userId);
   }
 
   async markRead(userId: string, threadId: string): Promise<{ read: boolean }> {
@@ -151,11 +172,12 @@ export class ChatService {
     }
   }
 
-  private serializeMessage(m: Message) {
+  private serializeMessage(m: Message, userId?: string) {
     return {
       id: m.id,
       thread_id: m.threadId,
       sender_id: m.senderId,
+      mine: userId != null ? m.senderId === userId : undefined,
       text: m.text,
       read_at: m.readAt?.toISOString() ?? null,
       created_at: m.createdAt.toISOString(),
