@@ -1,6 +1,6 @@
 # ChambaYa Backend
 
-NestJS + TypeScript con **SQLite embebido** (`sql.js`) para desarrollo local. Contrato canónico en [`BACKEND.md`](./BACKEND.md).
+NestJS + TypeScript con **SQLite nativo** (`better-sqlite3`) para desarrollo local. Contrato canónico en [`BACKEND.md`](./BACKEND.md).
 
 Arranca con Node y npm: **sin Docker, Postgres, Redis, Meilisearch ni `.env` obligatorio**.
 
@@ -83,7 +83,7 @@ En Vercel el chat funciona por REST/polling. Socket.IO requiere un servidor Node
 ```text
 src/
   main.ts                 bootstrap (prefijo /v1, ValidationPipe, helmet, CORS, filtro)
-  app.module.ts           configuración validada, TypeORM (Postgres o sql.js), throttler
+  app.module.ts           configuración validada, TypeORM (Postgres o better-sqlite3), throttler
   common/                 enums, decoradores, guard de roles, filtro, paginación, Haversine, CORS
   database/               entidades TypeORM, configuración de DB y migración/seed
   docs/                   Swagger, alias FastAPI y documentos Markdown

@@ -10,7 +10,7 @@ Esta guía deja el backend ChambaYa corriendo en Vercel con **SQLite embebido** 
 
 | Pieza | Local | Vercel |
 |---|---|---|
-| Base de datos | `sql.js` → `./chambaya.sqlite` | `sql.js` → `/tmp/chambaya.sqlite` (efímero) o PostgreSQL con `DATABASE_URL` |
+| Base de datos | SQLite (`better-sqlite3`) → `./chambaya.sqlite` | SQLite → `/tmp/chambaya.sqlite` (efímero) o PostgreSQL con `DATABASE_URL` |
 | Archivos | `./storage` | Vercel Blob (`BLOB_ACCESS=private`) |
 | Chat en tiempo real | Socket.IO en `/v1/ws/chat` | REST + polling (`ENABLE_WEBSOCKETS=false`) |
 | Proceso | `npm run start:dev` | Vercel Function (Fluid compute) |

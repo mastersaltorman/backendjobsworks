@@ -12,7 +12,7 @@ Documento de diseño **y contrato canónico** del backend de **ChambaYa** (búsq
 
 - **Node.js 22+ (probado con 24.13) + TypeScript + NestJS 11**: modular, validación, JWT y WebSockets nativos.
 - **REST + WebSockets (Socket.IO) opcionales**. GraphQL queda fuera del MVP.
-- **Persistencia local: SQLite embebido con `sql.js`** mediante TypeORM (`type: 'sqljs'`, `autoSave: true`). No requiere servidor de base de datos, compilación nativa ni Docker. En producción se puede usar PostgreSQL con `DATABASE_URL` (Neon, Supabase, RDS…).
+- **Persistencia local: SQLite nativo con `better-sqlite3`** mediante TypeORM (`type: 'better-sqlite3'`). No requiere servidor de base de datos ni Docker. En producción se puede usar PostgreSQL con `DATABASE_URL`.
 - Búsqueda geoespacial con **Haversine en JavaScript** (`src/common/geo.ts`), sin PostGIS.
 - Archivos en directorio local (`LOCAL_STORAGE_PATH`) o **Vercel Blob** (`STORAGE_DRIVER=blob`), con URLs firmadas para archivos privados.
 - Push FCM **best-effort**; si no hay credenciales, la notificación in-app igual se persiste.
@@ -59,7 +59,7 @@ Flutter App ──HTTPS/WSS──► API (NestJS, prefijo /v1)
       │ applications │ favorites │ ratings │ files │ audit     │
       └────────┴────────┴───────┴────────┴──────────┴───────────┘
                                │
-                    SQLite (sql.js, archivo local)
+                    SQLite (better-sqlite3, archivo local)
                  storage local + FCM best-effort
 ```
 

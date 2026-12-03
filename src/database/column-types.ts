@@ -1,7 +1,7 @@
 /**
  * Tipo de columna para fechas.
  *
- * - SQLite (`sql.js`) usa `datetime`.
+ * - SQLite (`better-sqlite3`) usa `datetime`.
  * - PostgreSQL no reconoce `datetime`; usa `timestamptz`.
  *
  * El valor se resuelve al importar las entidades. En Vercel las variables de

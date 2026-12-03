@@ -11,7 +11,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap(): Promise<void> {
   try {
-    // Import dinámico: si TypeORM, sql.js o argon2 fallan al cargar, lo
+    // Import dinámico: si TypeORM, better-sqlite3 o argon2 fallan al cargar, lo
     // atrapamos y lo reportamos en vez de dejar la Function sin diagnóstico.
     const { AppModule } = await import('./app.module');
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
