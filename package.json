@@ -1,21 +1,21 @@
-{
+﻿{
   "name": "chambaya-backend",
   "version": "0.1.0",
   "private": true,
   "description": "Backend de ChambaYa — NestJS con SQLite local y PostgreSQL/Vercel Blob opcionales para desplegar",
   "scripts": {
-    "prebuild": "node scripts/generate-docs.js",
+    "prebuild": "node scripts/generate-docs.js && node scripts/generate-sqljs-wasm.js",
     "build": "nest build",
     "postbuild": "node scripts/copy-docs.js",
-    "prestart": "node scripts/generate-docs.js",
+    "prestart": "node scripts/generate-docs.js && node scripts/generate-sqljs-wasm.js",
     "start": "npm run migrate && nest start",
-    "prestart:dev": "node scripts/generate-docs.js",
+    "prestart:dev": "node scripts/generate-docs.js && node scripts/generate-sqljs-wasm.js",
     "start:dev": "npm run migrate && nest start --watch",
-    "prestart:prod": "node scripts/generate-docs.js",
+    "prestart:prod": "node scripts/generate-docs.js && node scripts/generate-sqljs-wasm.js",
     "start:prod": "npm run migrate && node dist/main",
     "migrate": "ts-node src/database/migrate.ts",
     "seed:demo": "ts-node src/database/seed-demo-users.ts",
-    "pretypecheck": "node scripts/generate-docs.js",
+    "pretypecheck": "node scripts/generate-docs.js && node scripts/generate-sqljs-wasm.js",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "engines": {

@@ -1,5 +1,13 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ALL_ENTITIES } from './entities';
+import { SQLJS_WASM_BASE64 } from './sqljs-wasm.generated';
+
+/**
+ * sql.js carga su WebAssembly en runtime y Vercel no lo incluye al empaquetar.
+ * `scripts/generate-sqljs-wasm.js` lo embebe como base64 para que la Function
+ * lo tenga siempre, sin depender del rastreador de archivos.
+ */
+const SQLJS_WASM_BINARY = Buffer.from(SQLJS_WASM_BASE64, 'base64');
 
 /**
  * Configuración de base de datos.
@@ -23,6 +31,7 @@ function sqliteOptions(
     autoSave: true,
     entities: ALL_ENTITIES,
     synchronize,
+    sqlJsConfig: { wasmBinary: SQLJS_WASM_BINARY },
   };
 }
 
