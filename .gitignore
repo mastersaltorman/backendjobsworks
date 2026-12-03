@@ -11,3 +11,5 @@ storage/
 *.sqlite-journal
 coverage/
 .DS_Store
+
+src/swagger-ui/

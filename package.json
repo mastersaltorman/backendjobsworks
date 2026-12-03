@@ -4,9 +4,9 @@
   "private": true,
   "description": "Backend de ChambaYa — NestJS con SQLite local y PostgreSQL/Vercel Blob opcionales para desplegar",
   "scripts": {
-    "prebuild": "node scripts/generate-docs.js",
+    "prebuild": "node scripts/generate-docs.js && node scripts/copy-swagger.js",
     "build": "nest build",
-    "postbuild": "node scripts/copy-docs.js",
+    "postbuild": "node scripts/copy-docs.js && node scripts/copy-swagger.js",
     "prestart": "node scripts/generate-docs.js",
     "start": "npm run migrate && nest start",
     "prestart:dev": "node scripts/generate-docs.js",
