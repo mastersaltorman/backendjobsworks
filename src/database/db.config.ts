@@ -3,14 +3,15 @@ import { dirname, resolve } from 'path';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { isEnvEnabled } from '../common/env-flags';
 import { isPathWritable, isServerlessRuntime } from '../common/runtime';
+import { usesPostgres } from './db-driver';
 import { ALL_ENTITIES } from './entities';
 
 /**
  * Configuración de base de datos.
  *
- * - Con `DATABASE_URL` usa PostgreSQL (cualquier proveedor gestionado).
- * - Sin `DATABASE_URL` usa SQLite nativo (`better-sqlite3`), que es la base de
- *   la demo. En local el archivo es `./chambaya.sqlite`; en una Function de
+ * - Con `DB_DRIVER=postgres` + `DATABASE_URL` válida usa PostgreSQL.
+ * - En cualquier otro caso usa SQLite nativo (`better-sqlite3`), que es la base
+ *   de la demo. En local el archivo es `./chambaya.sqlite`; en una Function de
  *   Vercel va a `/tmp` (único directorio escribible) y se siembra en cada
  *   arranque.
  */
@@ -54,8 +55,13 @@ export function resolveSqlitePath(env: NodeJS.ProcessEnv = process.env): string 
 export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): TypeOrmModuleOptions {
   const databaseUrl = env.DATABASE_URL?.trim();
   const synchronize = isEnvEnabled(env.DB_SYNCHRONIZE);
+  const usePostgres = usesPostgres(env);
 
-  if (databaseUrl) {
+  // Postgres es opt-in: una DATABASE_URL vieja o mal copiada (por ejemplo el
+  // placeholder "base" de la documentación) no debe tumbar la demo.
+  if (usePostgres) {
+    const parsed = new URL(databaseUrl);
+    console.log(`[DB] PostgreSQL host=${parsed.hostname} db=${parsed.pathname.replace(/^\//, '')}`);
     return {
       type: 'postgres',
       url: databaseUrl,
@@ -76,5 +82,14 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): Ty
     };
   }
 
-  return sqliteOptions(resolveSqlitePath(env), synchronize);
+  if (databaseUrl) {
+    console.warn(
+      '[DB] DATABASE_URL presente pero deshabilitada. Definí DB_DRIVER=postgres para usarla. Se usa SQLite.',
+    );
+  }
+
+  const location = resolveSqlitePath(env);
+  console.log(`[DB] SQLite en ${location}`);
+  return sqliteOptions(location, synchronize);
 }
+

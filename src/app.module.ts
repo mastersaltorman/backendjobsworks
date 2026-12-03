@@ -29,7 +29,9 @@ import { DatabaseSeeder } from './database/database.seeder';
         PORT: Joi.number().default(3001),
         API_PREFIX: Joi.string().default('v1'),
         SQLITE_PATH: Joi.string().default('./chambaya.sqlite'),
-        // Con DATABASE_URL: PostgreSQL. Sin ella: SQLite (./chambaya.sqlite o /tmp en Vercel).
+        // Postgres es opt-in: requiere DB_DRIVER=postgres además de DATABASE_URL.
+        DB_DRIVER: Joi.string().optional(),
+        // Con DATABASE_URL + DB_DRIVER=postgres: PostgreSQL. Si no: SQLite.
         DATABASE_URL: Joi.string().allow('').optional(),
         DB_SSL: Joi.string().default('true'),
         DB_SYNCHRONIZE: Joi.string().default('true'),

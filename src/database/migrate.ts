@@ -25,7 +25,7 @@ async function run(): Promise<void> {
     const target =
       type === 'postgres'
         ? 'PostgreSQL (DATABASE_URL)'
-        : (dataSource.options as { location?: string }).location;
+        : (dataSource.options as { database?: string }).database;
     console.log(`Base ${type} lista: ${target}`);
   } finally {
     await dataSource.destroy();
