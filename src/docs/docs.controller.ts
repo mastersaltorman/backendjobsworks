@@ -1,6 +1,7 @@
 import { Controller, Get, Header, NotFoundException } from '@nestjs/common';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { DOCS_CONTENT } from './docs-content.generated';
 
 const ALLOWED = new Set(['BACKEND.md', 'HANDOFF.md', 'README.md']);
 
@@ -28,7 +29,11 @@ export class DocsController {
   private read(name: string): string {
     if (!ALLOWED.has(name)) throw new NotFoundException('Documento no encontrado');
 
-    // `npm run build` copia los .md a dist/docs-content (ver scripts/copy-docs.js).
+    // En producción (Vercel) la documentación va embebida en el bundle por
+    // scripts/generate-docs.js. El filesystem funciona como fallback local.
+    const embedded = DOCS_CONTENT[name];
+    if (typeof embedded === 'string') return embedded;
+
     // Los otros candidatos cubren `nest start` y tests desde la raíz del repo.
     const candidates = [
       join(__dirname, '..', 'docs-content', name),

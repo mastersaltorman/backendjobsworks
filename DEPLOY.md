@@ -229,7 +229,7 @@ No se agregó Redis: con una sola instancia de Socket.IO alcanza. Si escalás a 
 | Blob responde 403 | `BLOB_ACCESS` no coincide con el store (privado vs público) o el store no está conectado al proyecto. |
 | CORS bloquea Flutter web | Agregá el origin exacto a `CORS_ORIGIN` (sin barra final) y redeployá. |
 | WebSocket 404 | Es esperado con `ENABLE_WEBSOCKETS=false`; usá REST/polling. |
-| `/v1/docs/contract` responde 404 | El build no corrió `postbuild` o los `.md` no entraron al bundle. Verificá que `scripts/copy-docs.js` esté en el repo y que `vercel.json` mantenga `functions["src/main.ts"].includeFiles` como **string**: `"dist/docs-content/**"` (no un array). |
+| `/v1/docs/contract` responde 404 | El build no corrió `prebuild`. Los `.md` se embeben con `scripts/generate-docs.js` en `src/docs/docs-content.generated.ts` (`prebuild` lo regenera). Verificá que ese archivo exista y esté importado por `docs.controller.ts`. |
 
 ---
 
