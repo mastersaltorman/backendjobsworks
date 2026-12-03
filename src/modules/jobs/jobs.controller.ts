@@ -30,6 +30,14 @@ export class JobsController {
     return this.jobs.suggest(q ?? '');
   }
 
+  // Vacantes publicadas por la cuenta actual (para ver cuáles publiqué).
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.BUSINESS)
+  @Get('mine')
+  findMine(@CurrentUser('id') ownerId: string) {
+    return this.jobs.findMine(ownerId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.jobs.findOne(id);

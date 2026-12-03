@@ -118,6 +118,16 @@ export class JobsService {
     return this.serialize(job, await this.loadExtras([job.id]), null);
   }
 
+  /** Vacantes publicadas por una cuenta (sin filtrar por status; sin borrados). */
+  async findMine(ownerId: string): Promise<Array<Record<string, unknown>>> {
+    const jobs = await this.jobs.find({
+      where: { ownerId, deletedAt: null },
+      order: { createdAt: 'DESC' },
+    });
+    const extras = await this.loadExtras(jobs.map((job) => job.id));
+    return jobs.map((job) => this.serialize(job, extras, null));
+  }
+
   async update(id: string, ownerId: string, dto: CreateJobDto): Promise<Record<string, unknown>> {
     const job = await this.ownedJob(id, ownerId);
     const patch: Partial<Job> = {};
