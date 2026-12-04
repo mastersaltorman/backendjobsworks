@@ -11,6 +11,7 @@ import { apiPrefix } from './common/api-prefix';
 import { corsCredentials, corsOriginOption } from './common/cors';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { isServerlessRuntime } from './common/runtime';
+import { LANDING_HTML } from './landing/landing-page';
 
 type RequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
 
@@ -46,6 +47,13 @@ async function createApi(): Promise<NestExpressApplication> {
   });
 
   const prefix = apiPrefix();
+  // Página principal del deployment (fuera de /v1) para que la raíz no devuelva 404.
+  const express = app.getHttpAdapter().getInstance();
+  express.get('/', (_req: IncomingMessage, res: ServerResponse) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
+    res.end(LANDING_HTML);
+  });
   app.setGlobalPrefix(prefix);
   // Servir Swagger UI con assets embebidos: en Vercel node_modules/swagger-ui-dist no entra al bundle.
   for (const [file, asset] of Object.entries(SWAGGER_ASSETS)) {
