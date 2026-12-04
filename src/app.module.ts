@@ -39,7 +39,10 @@ import { DatabaseSeeder } from './database/database.seeder';
         DB_CONNECT_TIMEOUT_MS: Joi.number().min(1000).default(10_000),
         JWT_SECRET: Joi.string().min(16).default('dev_access_secret_change_me'),
         JWT_REFRESH_SECRET: Joi.string().min(16).default('dev_refresh_secret_change_me'),
-        JWT_ACCESS_TTL: Joi.string().default('15m'),
+        // En Vercel el SQLite es efímero: si el refresh token se guardó en
+        // otra instancia, el refresh falla. Un access token más largo (con
+        // IDs demo fijos) evita que la sesión se caiga al abrir la app.
+        JWT_ACCESS_TTL: Joi.string().default('12h'),
         JWT_REFRESH_TTL: Joi.string().default('7d'),
         JWT_RESET_TTL: Joi.string().default('30m'),
         LOCAL_STORAGE_PATH: Joi.string().default('./storage'),

@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { seedDemoUsers, seedPlans } from './seed';
+import { seedDemoJobs, seedDemoSubscription, seedDemoUsers, seedPlans } from './seed';
 
 /**
  * En Vercel no se ejecuta `npm run migrate` en runtime: el esquema se crea con
@@ -18,8 +18,10 @@ export class DatabaseSeeder implements OnApplicationBootstrap {
     try {
       await seedPlans(this.dataSource);
       const demoUsers = await seedDemoUsers(this.dataSource);
+      const demoJobs = await seedDemoJobs(this.dataSource);
+      const demoSubscription = await seedDemoSubscription(this.dataSource);
       this.logger.log(
-        `Planes verificados. Cuentas demo creadas: ${demoUsers}`,
+        `Planes verificados. Cuentas demo creadas: ${demoUsers}. Vacantes demo creadas: ${demoJobs}. Suscripción demo: ${demoSubscription}`,
       );
     } catch (error) {
       // No tumbamos la Function por un fallo de seed; el health/ready lo reportará.

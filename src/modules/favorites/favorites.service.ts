@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { paginate, PaginationDto } from '../../common/pagination.dto';
 import { Favorite, Job } from '../../database/entities';
 
@@ -26,17 +26,27 @@ export class FavoritesService {
   }
 
   async list(userId: string, query: PaginationDto) {
-    const qb = this.jobs
-      .createQueryBuilder('j')
-      .innerJoin(Favorite, 'f', 'f.jobId = j.id AND f.userId = :userId', { userId })
-      .where('j.deletedAt IS NULL')
-      .orderBy('f.createdAt', 'DESC')
-      .skip((query.page - 1) * query.limit)
-      .take(query.limit);
+    // Paginamos primero los favoritos y después traemos los jobs. Antes se
+    // hacía un join con `orderBy('f.createdAt')` + `skip/take`, y TypeORM
+    // generaba un subquery DISTINCT con el alias `f_created_at` que SQLite no
+    // reconoce (500: no such column: distinctAlias.f_created_at).
+    const [favorites, total] = await this.favorites.findAndCount({
+      where: { userId },
+      order: { createdAt: 'DESC' },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+    });
 
-    const [items, total] = await qb.getManyAndCount();
-    return paginate(
-      items.map((j) => ({
+    const ids = favorites.map((favorite) => favorite.jobId);
+    if (!ids.length) return paginate([], query.page, query.limit, total);
+
+    const jobs = await this.jobs.find({ where: { id: In(ids) } });
+    const byId = new Map(jobs.map((job) => [job.id, job]));
+
+    const items = favorites
+      .map((favorite) => byId.get(favorite.jobId))
+      .filter((job): job is Job => Boolean(job))
+      .map((j) => ({
         id: j.id,
         title: j.title,
         company: j.company,
@@ -50,11 +60,9 @@ export class FavoritesService {
         urgent: j.urgent,
         rating: Number(j.ratingCache),
         posted_at: j.createdAt.toISOString(),
-      })),
-      query.page,
-      query.limit,
-      total,
-    );
+      }));
+
+    return paginate(items, query.page, query.limit, total);
   }
 
   private async assertJob(jobId: string): Promise<void> {

@@ -1,7 +1,22 @@
 import * as argon2 from 'argon2';
 import { DataSource } from 'typeorm';
-import { UserRole, VehicleType } from '../common/enums';
-import { Plan, User } from './entities';
+import { JobStatus, JobType, SubscriptionStatus, UserRole, VehicleType } from '../common/enums';
+import { Job, Plan, Subscription, User } from './entities';
+
+/**
+ * IDs fijos de las cuentas demo.
+ *
+ * En Vercel cada instancia usa su propio SQLite efímero y siembra su propia
+ * base. Si los IDs se generan al azar, un token emitido por una instancia
+ * apunta a un usuario que no existe en otra y `/users/me` responde
+ * "Usuario no encontrado". Con IDs fijos, todas las instancias reconocen la
+ * misma cuenta aunque la base sea efímera.
+ */
+export const DEMO_USER_IDS = {
+  candidate: 'c0a00000-0000-4000-8000-000000000001',
+  business: 'c0a00000-0000-4000-8000-000000000002',
+  delivery: 'c0a00000-0000-4000-8000-000000000003',
+} as const;
 
 const PLANS = [
   {
@@ -33,6 +48,7 @@ export const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'Chamba123!';
 /** Una cuenta por tipo de cuenta de la app (prototipo sin registro público). */
 export const DEMO_USERS = [
   {
+    id: DEMO_USER_IDS.candidate,
     name: 'Candidato Demo',
     email: 'candidato@chambaya.com',
     role: UserRole.CANDIDATE,
@@ -41,6 +57,7 @@ export const DEMO_USERS = [
     bio: 'Cuenta de demostración para el rol candidato.',
   },
   {
+    id: DEMO_USER_IDS.business,
     name: 'Comercio Demo',
     email: 'comercio@chambaya.com',
     role: UserRole.BUSINESS,
@@ -49,6 +66,7 @@ export const DEMO_USERS = [
     bio: 'Cuenta de demostración para el rol comercio.',
   },
   {
+    id: DEMO_USER_IDS.delivery,
     name: 'Repartidor Demo',
     email: 'repartidor@chambaya.com',
     role: UserRole.DELIVERY,
@@ -57,6 +75,71 @@ export const DEMO_USERS = [
     title: 'Repartidor',
     location: 'Caracas',
     bio: 'Cuenta de demostración para el rol repartidor.',
+  },
+];
+
+/** Vacantes de ejemplo, con IDs fijos para que existan en toda instancia. */
+export const DEMO_JOBS = [
+  {
+    id: 'c0a00000-0000-4000-8000-000000000101',
+    ownerId: DEMO_USER_IDS.business,
+    title: 'Asistente de tienda',
+    company: 'Comercio Demo',
+    location: 'Caracas, DC',
+    lat: 10.4806,
+    lng: -66.9036,
+    type: JobType.ONSITE,
+    category: 'Ventas',
+    description:
+      'Atiende clientes, repone mercancía y apoya el cierre de caja en una tienda de barrio.',
+    requirements: ['Buena atención al público', 'Disponibilidad de tarde'],
+    benefits: ['Pago semanal', 'Bono por metas'],
+    salaryMin: 250,
+    salaryMax: 400,
+    urgent: true,
+    isFeatured: true,
+    ratingCache: 4.7,
+    status: JobStatus.ACTIVE,
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000102',
+    ownerId: DEMO_USER_IDS.business,
+    title: 'Repartidor de pedidos',
+    company: 'Comercio Demo',
+    location: 'Caracas, DC',
+    lat: 10.4806,
+    lng: -66.9036,
+    type: JobType.HOME_SERVICE,
+    category: 'Logística',
+    description:
+      'Entrega pedidos en moto dentro de la ciudad. Se paga por entrega más base diaria.',
+    requirements: ['Moto propia', 'Licencia vigente'],
+    benefits: ['Combustible pagado', 'Horario flexible'],
+    salaryMin: 300,
+    salaryMax: 550,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.5,
+    status: JobStatus.ACTIVE,
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000103',
+    ownerId: DEMO_USER_IDS.business,
+    title: 'Atención al cliente (remoto)',
+    company: 'Comercio Demo',
+    location: 'Remoto',
+    type: JobType.REMOTE,
+    category: 'Servicio al cliente',
+    description:
+      'Responde consultas por chat y teléfono. Se trabaja desde casa con turnos rotativos.',
+    requirements: ['Internet estable', 'Buena redacción'],
+    benefits: ['Trabajo remoto', 'Capacitación pagada'],
+    salaryMin: 350,
+    salaryMax: 500,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.6,
+    status: JobStatus.ACTIVE,
   },
 ];
 
@@ -104,4 +187,68 @@ export async function seedDemoUsers(dataSource: DataSource): Promise<number> {
   }
 
   return created;
+}
+
+/**
+ * Crea las vacantes de ejemplo que falten. Idempotente.
+ *
+ * Sirven para que el rol candidato/repartidor vea ofertas desde el primer
+ * arranque, incluso cuando Vercel levanta una instancia nueva con SQLite vacío.
+ */
+export async function seedDemoJobs(dataSource: DataSource): Promise<number> {
+  const jobs = dataSource.getRepository(Job);
+  let created = 0;
+
+  for (const demo of DEMO_JOBS) {
+    const existing = await jobs.findOne({ where: { id: demo.id } });
+    if (existing) continue;
+
+    try {
+      await jobs.save(jobs.create({ ...demo }));
+      created += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/duplicate|unique/i.test(message)) throw error;
+    }
+  }
+
+  return created;
+}
+
+/**
+ * Da al comercio demo un plan con varias publicaciones.
+ *
+ * Las 3 vacantes de ejemplo cuentan como publicaciones activas del comercio.
+ * Sin plan, `createJob` permite 1 y el botón "Publicar" fallaría con "límite
+ * alcanzado" en una base recién sembrada. La suscripción es idempotente y con
+ * ID fijo, igual que las cuentas.
+ */
+export async function seedDemoSubscription(dataSource: DataSource): Promise<boolean> {
+  const subscriptions = dataSource.getRepository(Subscription);
+  const plans = dataSource.getRepository(Plan);
+  const id = 'c0a00000-0000-4000-8000-000000000201';
+
+  const existing = await subscriptions.findOne({ where: { id } });
+  if (existing) return false;
+
+  const plan = await plans.findOne({ where: { name: 'Premium' } });
+  if (!plan) return false;
+
+  try {
+    await subscriptions.save(
+      subscriptions.create({
+        id,
+        userId: DEMO_USER_IDS.business,
+        planId: plan.id,
+        status: SubscriptionStatus.ACTIVE,
+        provider: 'demo',
+        currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000),
+      }),
+    );
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/duplicate|unique/i.test(message)) return false;
+    throw error;
+  }
 }
