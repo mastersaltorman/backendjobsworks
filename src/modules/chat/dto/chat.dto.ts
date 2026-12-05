@@ -10,6 +10,12 @@ export class QueryMessagesDto extends PaginationDto {
   @IsOptional() @IsString() before?: string;
 }
 
+/** Abre (o reutiliza) una conversación entre comercio y trabajador. */
+export class CreateThreadDto {
+  @IsOptional() @IsString() job_id?: string;
+  @IsOptional() @IsString() candidate_id?: string;
+}
+
 export class JoinThreadDto {
   @IsString() thread_id: string;
 }

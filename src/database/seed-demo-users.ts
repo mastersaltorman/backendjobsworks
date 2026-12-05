@@ -2,7 +2,17 @@ import 'dotenv/config';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { buildDataSourceOptions } from './db.config';
 import { Plan } from './entities';
-import { DEMO_PASSWORD, DEMO_USERS, seedDemoJobs, seedDemoSubscription, seedDemoUsers, seedPlans } from './seed';
+import {
+  DEMO_PASSWORD,
+  DEMO_USERS,
+  seedDemoApplications,
+  seedDemoChat,
+  seedDemoJobs,
+  seedDemoSkills,
+  seedDemoSubscription,
+  seedDemoUsers,
+  seedPlans,
+} from './seed';
 
 /**
  * Resetea los usuarios (y los datos asociados) y crea una cuenta demo por cada
@@ -39,8 +49,11 @@ async function run(): Promise<void> {
 
     await seedPlans(dataSource);
     await seedDemoUsers(dataSource);
+    await seedDemoSkills(dataSource);
     await seedDemoJobs(dataSource);
     await seedDemoSubscription(dataSource);
+    await seedDemoApplications(dataSource);
+    await seedDemoChat(dataSource);
 
     console.log(`\nBase ${dataSource.options.type} lista. Usuarios demo:\n`);
     for (const demo of DEMO_USERS) {

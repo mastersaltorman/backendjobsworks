@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 import { NotificationType } from '../../common/enums';
 import { paginate } from '../../common/pagination.dto';
 import { ChatThread, Job, Message, ThreadParticipant, User } from '../../database/entities';
@@ -145,12 +145,16 @@ export class ChatService {
   }
 
   async ensureThread(
-    jobId: string,
+    jobId: string | null,
     candidateId: string,
     companyId: string,
   ): Promise<ChatThread> {
     let thread = await this.threads.findOne({
-      where: { jobId, candidateId, companyId },
+      where: {
+        jobId: jobId ?? IsNull(),
+        candidateId,
+        companyId,
+      },
     });
     if (!thread) {
       thread = await this.threads.save(
@@ -162,6 +166,75 @@ export class ChatService {
       ]);
     }
     return thread;
+  }
+
+  /**
+   * Crea o reabre un hilo desde la app.
+   *
+   * - Comercio con `candidate_id` (y opcional `job_id`): contacta talento o a
+   *   un postulante de una publicación propia.
+   * - Candidato/repartidor con `job_id`: contacta al dueño de la publicación.
+   */
+  async createThread(
+    userId: string,
+    role: string,
+    dto: { job_id?: string; candidate_id?: string },
+  ) {
+    let job: Job | null = null;
+    let candidateId: string;
+    let companyId: string;
+
+    if (role === 'business') {
+      companyId = userId;
+      if (!dto.candidate_id) {
+        throw new NotFoundException('Falta el candidato a contactar');
+      }
+      candidateId = dto.candidate_id;
+
+      if (dto.job_id) {
+        job = await this.jobs.findOne({ where: { id: dto.job_id } });
+        if (!job) throw new NotFoundException('Publicación no encontrada');
+        if (job.ownerId !== userId) {
+          throw new ForbiddenException('Esa publicación no es tuya');
+        }
+      }
+    } else {
+      candidateId = userId;
+      if (!dto.job_id) {
+        throw new NotFoundException('Falta la publicación a contactar');
+      }
+      job = await this.jobs.findOne({ where: { id: dto.job_id } });
+      if (!job) throw new NotFoundException('Publicación no encontrada');
+      companyId = job.ownerId;
+    }
+
+    if (candidateId === companyId) {
+      throw new ForbiddenException('No puedes abrir un chat contigo mismo');
+    }
+
+    const candidate = await this.users.findOne({ where: { id: candidateId } });
+    if (!candidate || !['candidate', 'delivery'].includes(candidate.role)) {
+      throw new NotFoundException('Trabajador no encontrado');
+    }
+    const company = await this.users.findOne({ where: { id: companyId } });
+    if (!company) throw new NotFoundException('Comercio no encontrado');
+
+    const thread = await this.ensureThread(job?.id ?? null, candidateId, companyId);
+    const other = role === 'business' ? candidate : company;
+
+    return {
+      id: thread.id,
+      job_id: thread.jobId,
+      candidate_id: thread.candidateId,
+      company_id: thread.companyId,
+      other_id: other.id,
+      name: other.name,
+      role: job?.company ?? other.title ?? (other.role === 'business' ? 'Empresa' : 'Candidato'),
+      avatar_url: other.avatarUrl ?? null,
+      last_message: thread.lastMessage,
+      unread_count: 0,
+      updated_at: thread.updatedAt.toISOString(),
+    };
   }
 
   private async assertParticipant(userId: string, threadId: string): Promise<void> {

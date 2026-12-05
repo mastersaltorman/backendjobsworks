@@ -92,11 +92,13 @@ export class BusinessService {
   }
 
   async plans() {
-    const rows = await this.planRepo.find({ where: { isActive: true }, order: { price: 'ASC' } });
+    const rows = await this.planRepo.find({ where: { isActive: true }, order: { name: 'ASC' } });
     return rows.map((p) => ({
       id: p.id,
       name: p.name,
-      price: Number(p.price),
+      // El precio todavía no está definido; la app muestra "A convenir".
+      price: null,
+      price_label: 'A convenir',
       currency: p.currency.trim(),
       max_publications: p.maxPublications,
       features: p.features,

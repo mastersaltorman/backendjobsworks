@@ -1,7 +1,24 @@
 import * as argon2 from 'argon2';
 import { DataSource } from 'typeorm';
-import { JobStatus, JobType, SubscriptionStatus, UserRole, VehicleType } from '../common/enums';
-import { Job, Plan, Subscription, User } from './entities';
+import {
+  ApplicationStatus,
+  JobStatus,
+  JobType,
+  SubscriptionStatus,
+  UserRole,
+  VehicleType,
+} from '../common/enums';
+import {
+  Application,
+  ChatThread,
+  Job,
+  Message,
+  Plan,
+  Skill,
+  Subscription,
+  ThreadParticipant,
+  User,
+} from './entities';
 
 /**
  * IDs fijos de las cuentas demo.
@@ -23,29 +40,31 @@ export const DEMO_USER_IDS = {
   restaurante: 'c0a00000-0000-4000-8000-000000000008',
   ferreteria: 'c0a00000-0000-4000-8000-000000000009',
   express: 'c0a00000-0000-4000-8000-000000000010',
+  trabajador1: 'c0a00000-0000-4000-8000-000000000011',
+  trabajador2: 'c0a00000-0000-4000-8000-000000000012',
+  trabajador3: 'c0a00000-0000-4000-8000-000000000013',
+  trabajador4: 'c0a00000-0000-4000-8000-000000000014',
+  trabajador5: 'c0a00000-0000-4000-8000-000000000015',
+  trabajador6: 'c0a00000-0000-4000-8000-000000000016',
 } as const;
 
+/**
+ * Un solo plan para comercios: el precio todavía no está definido. Los límites
+ * internos son altos para que la demo pueda publicar sin toparse con la cuota;
+ * en la app se muestra "A convenir".
+ */
 const PLANS = [
   {
-    name: 'Básico',
+    name: 'Comercio',
     price: 0,
     currency: 'USD',
-    maxPublications: 1,
-    features: ['1 publicación activa', 'Chat básico'],
-  },
-  {
-    name: 'Premium',
-    price: 19.99,
-    currency: 'USD',
-    maxPublications: 10,
-    features: ['10 publicaciones activas', 'Destacado 7 días', 'Búsqueda de candidatos'],
-  },
-  {
-    name: 'Enterprise',
-    price: 79.99,
-    currency: 'USD',
     maxPublications: 100,
-    features: ['Publicaciones ilimitadas', 'IA reclutador', 'Soporte prioritario'],
+    features: [
+      'Publica vacantes',
+      'Busca trabajadores cerca de ti',
+      'Chatea con candidatos',
+      'Gestión de postulaciones',
+    ],
   },
 ];
 
@@ -188,7 +207,107 @@ export const DEMO_USERS = [
       'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=70',
     bio: 'Servicio de mensajería y encomiendas en Coro y alrededores.',
   },
+  {
+    id: DEMO_USER_IDS.trabajador1,
+    name: 'María Fernanda Hernández',
+    email: 'maria@chambaya.com',
+    role: UserRole.CANDIDATE,
+    title: 'Cajera y atención al cliente',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4061,
+    lng: -69.6745,
+    experienceYears: 4,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=70',
+    bio: 'Cajera con experiencia en cierres de caja, inventario y atención al público.',
+  },
+  {
+    id: DEMO_USER_IDS.trabajador2,
+    name: 'José Gregorio Pérez',
+    email: 'jose@chambaya.com',
+    role: UserRole.DELIVERY,
+    vehicleType: VehicleType.MOTORCYCLE,
+    vehiclePlate: 'CORO12',
+    title: 'Motorizado y delivery',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4032,
+    lng: -69.6698,
+    experienceYears: 3,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=70',
+    bio: 'Repartidor con moto propia y conocimiento de todos los sectores de Coro.',
+  },
+  {
+    id: DEMO_USER_IDS.trabajador3,
+    name: 'Ana Lucía Romero',
+    email: 'ana@chambaya.com',
+    role: UserRole.CANDIDATE,
+    title: 'Panadera y repostera',
+    location: 'Av. Manaure con calle Zamora, Coro',
+    lat: 11.4097,
+    lng: -69.6761,
+    experienceYears: 5,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=400&q=70',
+    bio: 'Especialista en pan artesanal, tortas y postres para comercios de Coro.',
+  },
+  {
+    id: DEMO_USER_IDS.trabajador4,
+    name: 'Carlos Andrés Mendoza',
+    email: 'carlos@chambaya.com',
+    role: UserRole.CANDIDATE,
+    title: 'Reponedor y almacenista',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4009,
+    lng: -69.6722,
+    experienceYears: 2,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=70',
+    bio: 'Reposición de anaqueles, control de inventario y carga de mercancía.',
+  },
+  {
+    id: DEMO_USER_IDS.trabajador5,
+    name: 'Daniela Sofía Colina',
+    email: 'daniela@chambaya.com',
+    role: UserRole.CANDIDATE,
+    title: 'Auxiliar de farmacia',
+    location: 'Av. Manaure, sector Centro, Coro',
+    lat: 11.4131,
+    lng: -69.6708,
+    experienceYears: 3,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=70',
+    bio: 'Atención al público y organización de inventario en farmacias.',
+  },
+  {
+    id: DEMO_USER_IDS.trabajador6,
+    name: 'Luis Eduardo Bracho',
+    email: 'luis@chambaya.com',
+    role: UserRole.DELIVERY,
+    vehicleType: VehicleType.MOTORCYCLE,
+    vehiclePlate: 'CORO34',
+    title: 'Mesonero y delivery',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3986,
+    lng: -69.6769,
+    experienceYears: 2,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=70',
+    bio: 'Atención al cliente, servicio de mesa y entregas a domicilio.',
+  },
 ];
+
+/** Habilidades de las cuentas demo, para que "Buscar talento" se vea real. */
+export const DEMO_USER_SKILLS: Record<string, string[]> = {
+  [DEMO_USER_IDS.candidate]: ['Atención al cliente', 'Ventas', 'Disponibilidad inmediata'],
+  [DEMO_USER_IDS.delivery]: ['Delivery', 'Moto propia', 'Conocimiento de Coro'],
+  [DEMO_USER_IDS.trabajador1]: ['Caja', 'Atención al cliente', 'Inventario'],
+  [DEMO_USER_IDS.trabajador2]: ['Delivery', 'Moto propia', 'Conocimiento de Coro'],
+  [DEMO_USER_IDS.trabajador3]: ['Panadería', 'Repostería', 'Atención al público'],
+  [DEMO_USER_IDS.trabajador4]: ['Inventario', 'Reposición', 'Carga de mercancía'],
+  [DEMO_USER_IDS.trabajador5]: ['Farmacia', 'Atención al cliente', 'Inventario'],
+  [DEMO_USER_IDS.trabajador6]: ['Atención al cliente', 'Delivery', 'Cocina'],
+};
 
 /**
  * Publicaciones de ejemplo con IDs fijos.
@@ -603,8 +722,33 @@ export async function seedPlans(dataSource: DataSource): Promise<void> {
   const plans = dataSource.getRepository(Plan);
   for (const item of PLANS) {
     const existing = await plans.findOne({ where: { name: item.name } });
-    if (!existing) await plans.save(plans.create({ ...item, isActive: true }));
+    if (existing) {
+      // Mantiene sincronizados los límites/features del plan único.
+      const changed =
+        existing.maxPublications !== item.maxPublications ||
+        JSON.stringify(existing.features) !== JSON.stringify(item.features) ||
+        !existing.isActive;
+      if (changed) {
+        existing.maxPublications = item.maxPublications;
+        existing.features = item.features;
+        existing.isActive = true;
+        await plans.save(existing);
+      }
+    } else {
+      await plans.save(plans.create({ ...item, isActive: true }));
+    }
   }
+
+  // Los planes viejos (Básico/Premium/Enterprise) quedan inactivos: la app
+  // muestra un solo plan "Comercio".
+  const names = PLANS.map((plan) => plan.name);
+  await plans
+    .createQueryBuilder()
+    .update(Plan)
+    .set({ isActive: false })
+    .where('name NOT IN (:...names)', { names })
+    .andWhere('isActive = :active', { active: true })
+    .execute();
 }
 
 /**
@@ -749,7 +893,7 @@ export async function seedDemoJobs(dataSource: DataSource): Promise<number> {
 }
 
 /**
- * Da plan Premium a los comercios demo.
+ * Da el plan "Comercio" a los comercios demo.
  *
  * Cada comercio sembrado tiene más de una publicación activa. Sin plan,
  * `createJob` permitiría 1 y el botón "Publicar" fallaría con "límite
@@ -760,7 +904,7 @@ export async function seedDemoSubscription(dataSource: DataSource): Promise<numb
   const subscriptions = dataSource.getRepository(Subscription);
   const plans = dataSource.getRepository(Plan);
 
-  const plan = await plans.findOne({ where: { name: 'Premium' } });
+  const plan = await plans.findOne({ where: { name: 'Comercio' } });
   if (!plan) return 0;
 
   const businesses = DEMO_USERS.filter((demo) => demo.role === UserRole.BUSINESS);
@@ -769,10 +913,21 @@ export async function seedDemoSubscription(dataSource: DataSource): Promise<numb
   for (const [index, business] of businesses.entries()) {
     const id = `c0a00000-0000-4000-8000-0000000002${String(index + 1).padStart(2, '0')}`;
 
-    const existing = await subscriptions.findOne({
-      where: [{ id }, { userId: business.id }],
-    });
-    if (existing) continue;
+    const existing = await subscriptions.findOne({ where: { userId: business.id } });
+    if (existing) {
+      // Bases anteriores apuntaban a "Premium"; se migran al plan único.
+      if (
+        existing.planId !== plan.id ||
+        existing.status !== SubscriptionStatus.ACTIVE
+      ) {
+        existing.planId = plan.id;
+        existing.status = SubscriptionStatus.ACTIVE;
+        existing.provider = 'demo';
+        existing.currentPeriodEnd = new Date(Date.now() + 365 * 86_400_000);
+        await subscriptions.save(existing);
+      }
+      continue;
+    }
 
     try {
       await subscriptions.save(
@@ -789,6 +944,239 @@ export async function seedDemoSubscription(dataSource: DataSource): Promise<numb
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!/duplicate|unique/i.test(message)) throw error;
+    }
+  }
+
+  return created;
+}
+
+/** Habilidades de las cuentas demo (idempotente). */
+export async function seedDemoSkills(dataSource: DataSource): Promise<number> {
+  const skills = dataSource.getRepository(Skill);
+  let created = 0;
+
+  for (const [userId, names] of Object.entries(DEMO_USER_SKILLS)) {
+    for (const name of names) {
+      const exists = await skills.findOne({ where: { userId, name } });
+      if (exists) continue;
+      try {
+        await skills.save(skills.create({ userId, name }));
+        created += 1;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/duplicate|unique/i.test(message)) throw error;
+      }
+    }
+  }
+
+  return created;
+}
+
+/**
+ * Postulaciones demo entre las cuentas fantasma.
+ *
+ * Hacen que "Postulantes" (comercio) y "Mis postulaciones" (trabajador) no
+ * aparezcan vacíos en una base recién sembrada.
+ */
+const DEMO_APPLICATIONS = [
+  {
+    id: 'c0a00000-0000-4000-8000-000000000301',
+    jobId: 'c0a00000-0000-4000-8000-000000000101',
+    userId: DEMO_USER_IDS.candidate,
+    status: ApplicationStatus.SENT,
+    coverLetter:
+      'Tengo experiencia en atención al público y manejo de caja. Vivo cerca de la Av. Manaure y puedo empezar de inmediato.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000302',
+    jobId: 'c0a00000-0000-4000-8000-000000000103',
+    userId: DEMO_USER_IDS.candidate,
+    status: ApplicationStatus.REVIEWING,
+    coverLetter:
+      'Me interesa la atención al cliente remoto. Tengo buen manejo de WhatsApp, correo y computadora.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000303',
+    jobId: 'c0a00000-0000-4000-8000-000000000102',
+    userId: DEMO_USER_IDS.delivery,
+    status: ApplicationStatus.INTERVIEW,
+    coverLetter:
+      'Tengo moto propia, licencia vigente y conozco los sectores de Coro. Disponible para turnos de mañana y tarde.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000304',
+    jobId: 'c0a00000-0000-4000-8000-000000000101',
+    userId: DEMO_USER_IDS.trabajador1,
+    status: ApplicationStatus.ACCEPTED,
+    coverLetter:
+      'Cuatro años como cajera en bodegas del centro. Manejo cierres de caja e inventario.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000305',
+    jobId: 'c0a00000-0000-4000-8000-000000000111',
+    userId: DEMO_USER_IDS.trabajador4,
+    status: ApplicationStatus.SENT,
+    coverLetter:
+      'Tengo experiencia reponiendo anaqueles en supermercados y cargando mercancía.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000306',
+    jobId: 'c0a00000-0000-4000-8000-000000000107',
+    userId: DEMO_USER_IDS.trabajador3,
+    status: ApplicationStatus.REVIEWING,
+    coverLetter:
+      'Soy panadera y repostera. Puedo apoyar en la producción de pan y tortas desde temprano.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000307',
+    jobId: 'c0a00000-0000-4000-8000-000000000109',
+    userId: DEMO_USER_IDS.trabajador5,
+    status: ApplicationStatus.INTERVIEW,
+    coverLetter:
+      'Trabajé tres años como auxiliar de farmacia, con atención al público y control de inventario.',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000308',
+    jobId: 'c0a00000-0000-4000-8000-000000000112',
+    userId: DEMO_USER_IDS.trabajador6,
+    status: ApplicationStatus.SENT,
+    coverLetter:
+      'Tengo moto y experiencia en delivery de comidas. Conozco el centro de Coro.',
+  },
+] as const;
+
+export async function seedDemoApplications(dataSource: DataSource): Promise<number> {
+  const applications = dataSource.getRepository(Application);
+  let created = 0;
+
+  for (const demo of DEMO_APPLICATIONS) {
+    const exists = await applications.findOne({ where: { id: demo.id } });
+    if (exists) continue;
+    try {
+      await applications.save(applications.create({ ...demo }));
+      created += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/duplicate|unique/i.test(message)) throw error;
+    }
+  }
+
+  return created;
+}
+
+/**
+ * Chats demo con mensajes, para que la sección Chat y la opción de calificar
+ * tengan contenido desde el primer arranque.
+ */
+const DEMO_THREADS = [
+  {
+    id: 'c0a00000-0000-4000-8000-000000000401',
+    jobId: 'c0a00000-0000-4000-8000-000000000101',
+    candidateId: DEMO_USER_IDS.candidate,
+    companyId: DEMO_USER_IDS.business,
+    lastMessage: 'Perfecto, te espero mañana a las 9:00 en el local.',
+    unreadFor: [DEMO_USER_IDS.candidate],
+    messages: [
+      {
+        id: 'c0a00000-0000-4000-8000-000000000501',
+        senderId: DEMO_USER_IDS.candidate,
+        text: 'Buenas tardes, me postulé para Asistente de tienda. ¿Sigue disponible?',
+      },
+      {
+        id: 'c0a00000-0000-4000-8000-000000000502',
+        senderId: DEMO_USER_IDS.business,
+        text: '¡Hola! Sí, sigue abierto. ¿Tienes disponibilidad para turnos de mañana?',
+      },
+      {
+        id: 'c0a00000-0000-4000-8000-000000000503',
+        senderId: DEMO_USER_IDS.candidate,
+        text: 'Sí, puedo desde las 8:00. Vivo cerca de la Av. Manaure.',
+      },
+      {
+        id: 'c0a00000-0000-4000-8000-000000000504',
+        senderId: DEMO_USER_IDS.business,
+        text: 'Perfecto, te espero mañana a las 9:00 en el local.',
+      },
+    ],
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000402',
+    jobId: 'c0a00000-0000-4000-8000-000000000102',
+    candidateId: DEMO_USER_IDS.delivery,
+    companyId: DEMO_USER_IDS.business,
+    lastMessage: 'Listo, nos vemos en la entrevista del jueves.',
+    unreadFor: [DEMO_USER_IDS.business],
+    messages: [
+      {
+        id: 'c0a00000-0000-4000-8000-000000000511',
+        senderId: DEMO_USER_IDS.delivery,
+        text: 'Hola, apliqué como repartidor. Tengo moto propia y licencia al día.',
+      },
+      {
+        id: 'c0a00000-0000-4000-8000-000000000512',
+        senderId: DEMO_USER_IDS.business,
+        text: 'Excelente. ¿Puedes el jueves a las 10:00 para una entrevista corta?',
+      },
+      {
+        id: 'c0a00000-0000-4000-8000-000000000513',
+        senderId: DEMO_USER_IDS.delivery,
+        text: 'Listo, nos vemos en la entrevista del jueves.',
+      },
+    ],
+  },
+] as const;
+
+export async function seedDemoChat(dataSource: DataSource): Promise<number> {
+  const threads = dataSource.getRepository(ChatThread);
+  const participants = dataSource.getRepository(ThreadParticipant);
+  const messages = dataSource.getRepository(Message);
+  let created = 0;
+
+  for (const demo of DEMO_THREADS) {
+    const exists = await threads.findOne({ where: { id: demo.id } });
+    if (!exists) {
+      try {
+        await threads.save(
+          threads.create({
+            id: demo.id,
+            jobId: demo.jobId,
+            candidateId: demo.candidateId,
+            companyId: demo.companyId,
+            lastMessage: demo.lastMessage,
+          }),
+        );
+        created += 1;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/duplicate|unique/i.test(message)) throw error;
+      }
+    }
+
+    for (const userId of [demo.candidateId, demo.companyId]) {
+      const joined = await participants.findOne({
+        where: { threadId: demo.id, userId },
+      });
+      if (joined) continue;
+      await participants.save(
+        participants.create({
+          threadId: demo.id,
+          userId,
+          unreadCount: (demo.unreadFor as readonly string[]).includes(userId) ? 1 : 0,
+        }),
+      );
+    }
+
+    for (const message of demo.messages) {
+      const existsMessage = await messages.findOne({ where: { id: message.id } });
+      if (existsMessage) continue;
+      await messages.save(
+        messages.create({
+          id: message.id,
+          threadId: demo.id,
+          senderId: message.senderId,
+          text: message.text,
+        }),
+      );
     }
   }
 

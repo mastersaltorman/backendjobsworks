@@ -2,12 +2,22 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '
 import { CurrentUser } from '../../common/decorators';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ChatService } from './chat.service';
-import { QueryMessagesDto, SendMessageDto } from './dto/chat.dto';
+import { CreateThreadDto, QueryMessagesDto, SendMessageDto } from './dto/chat.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('chat')
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
+
+  @Post('threads')
+  @HttpCode(201)
+  createThread(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('role') role: string,
+    @Body() dto: CreateThreadDto,
+  ) {
+    return this.chat.createThread(userId, role, dto);
+  }
 
   @Get('threads')
   threads(@CurrentUser('id') userId: string, @Query() query: QueryMessagesDto) {
