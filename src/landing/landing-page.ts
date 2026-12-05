@@ -52,8 +52,16 @@ export const LANDING_HTML = `<!doctype html>
     }
     .glow.one { width: 380px; height: 380px; background: var(--yellow); top: -140px; right: -80px; }
     .glow.two { width: 320px; height: 320px; background: var(--green); bottom: -160px; left: -100px; }
-    .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 28px 22px 72px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 0 22px 72px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      position: sticky; top: 0; z-index: 20;
+      margin: 0 -22px 8px; padding: 16px 22px;
+      background: rgba(11, 13, 20, .86);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.5px; }
     .brand span { color: var(--yellow); }
     .mark {
