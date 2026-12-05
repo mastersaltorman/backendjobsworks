@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,6 +9,7 @@ import { Repository } from 'typeorm';
 import { UserRole } from '../../common/enums';
 import { paginate } from '../../common/pagination.dto';
 import { RefreshSession, Rating, Skill, User } from '../../database/entities';
+import { DEMO_USER_IDS } from '../../database/seed';
 import { RatingsQueryDto, UpdateAvailabilityDto, UpdateUserDto } from './dto/users.dto';
 
 @Injectable()
@@ -90,6 +92,10 @@ export class UsersService {
   }
 
   async softDelete(userId: string): Promise<{ deleted: boolean }> {
+    const demoIds: string[] = Object.values(DEMO_USER_IDS);
+    if (demoIds.includes(userId)) {
+      throw new ForbiddenException('Las cuentas demo no se pueden eliminar.');
+    }
     const anon = `usuario-${userId.slice(0, 8)}`;
     await this.users.update(userId, {
       name: anon,

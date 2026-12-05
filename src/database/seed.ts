@@ -188,6 +188,27 @@ export async function seedDemoUsers(dataSource: DataSource): Promise<number> {
       continue;
     }
 
+    // Si alguien eliminó la cuenta demo desde la app, quedó con email anónimo
+    // y soft-deleted. Se restaura con su ID fijo para no dejar la demo sin rol.
+    const deleted = await users.findOne({
+      where: { id: demo.id },
+      withDeleted: true,
+    });
+    if (deleted?.deletedAt) {
+      await users.restore(demo.id);
+      passwordHash ??= await argon2.hash(DEMO_PASSWORD);
+      Object.assign(deleted, demo, {
+        email,
+        passwordHash,
+        emailVerifiedAt: new Date(),
+        available: true,
+        deletedAt: null,
+      });
+      await users.save(deleted);
+      created += 1;
+      continue;
+    }
+
     passwordHash ??= await argon2.hash(DEMO_PASSWORD);
 
     try {
