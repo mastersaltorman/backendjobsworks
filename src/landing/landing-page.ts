@@ -2,6 +2,19 @@
  * Página principal del servicio. Se sirve en `/` para presentar ChambaYa
  * a personas y negocios de forma clara, sin detalles técnicos.
  */
+
+/** Icono de Google Play (multicolor) para los botones de descarga. */
+const PLAY_STORE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="#00d3ff" d="M3.6 1.8c-.35.35-.6.85-.6 1.5v17.4c0 .65.25 1.15.6 1.5L13.8 12 3.6 1.8Z" />
+  <path fill="#00e676" d="M3.6 1.8 16.55 9.3 13.8 12 3.6 1.8Z" />
+  <path fill="#ff3a44" d="M3.6 22.2 16.55 14.7 13.8 12 3.6 22.2Z" />
+  <path fill="#ffce00" d="M16.55 9.3 20.85 11.75c.85.49.85 1.01 0 1.5L16.55 14.7 13.8 12l2.75-2.7Z" />
+</svg>`;
+
+/** Icono de Apple (App Store) para los botones de descarga. */
+const APP_STORE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+  <path d="M16.365 1.43c0 1.14-.42 2.2-1.25 3.06-.9.98-1.98 1.55-3.16 1.46-.02-.12-.04-.28-.04-.46 0-1.1.48-2.22 1.28-3.02.82-.82 2.02-1.4 3.12-1.44.02.13.05.27.05.4zM20.7 17.02c-.32.74-.7 1.42-1.14 2.06-.6.9-1.1 1.52-1.48 1.86-.6.54-1.24.82-1.93.84-.5 0-1.1-.14-1.8-.43-.7-.28-1.34-.42-1.93-.42-.62 0-1.28.14-1.99.42-.71.29-1.29.44-1.75.45-.66.03-1.31-.26-1.95-.86-.41-.37-.95-1.01-1.6-1.94-.7-.99-1.27-2.14-1.72-3.45-.48-1.42-.72-2.79-.72-4.12 0-1.53.33-2.84.99-3.94a5.6 5.6 0 0 1 1.98-2.08 5.33 5.33 0 0 1 2.68-.78c.53 0 1.23.16 2.09.48.86.32 1.42.48 1.66.48.18 0 .8-.19 1.84-.57.98-.35 1.8-.5 2.48-.45 1.83.15 3.21.87 4.13 2.16-1.64 1-2.45 2.39-2.43 4.18.01 1.4.51 2.56 1.49 3.48.44.42.94.75 1.49.98-.12.35-.25.68-.39 1z" />
+</svg>`;
 export const LANDING_HTML = `<!doctype html>
 <html lang="es">
 <head>
@@ -70,7 +83,8 @@ export const LANDING_HTML = `<!doctype html>
     .btn.ghost { background: var(--night-2); color: var(--text); }
     .btn small { display: block; font-size: 10px; font-weight: 600; opacity: .8; line-height: 1.2; }
     .btn strong { display: block; font-size: 14px; line-height: 1.2; }
-    .btn .ico { font-size: 20px; line-height: 1; }
+    .btn .ico { font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+    .btn .ico svg { width: 22px; height: 22px; display: block; }
     .note { font-size: 12px; color: var(--muted); margin: 0; }
     .section { margin-top: 52px; }
     .section h2 { font-size: 28px; margin: 0 0 10px; letter-spacing: -.8px; }
@@ -148,11 +162,11 @@ export const LANDING_HTML = `<!doctype html>
       </p>
       <div class="actions" aria-label="Descarga de la app">
         <span class="btn primary" role="button" aria-label="Próximamente en Google Play">
-          <span class="ico">▶</span>
+          <span class="ico">${PLAY_STORE_ICON}</span>
           <span><small>Próximamente</small><strong>Google Play</strong></span>
         </span>
         <span class="btn ghost" role="button" aria-label="Próximamente en App Store">
-          <span class="ico"></span>
+          <span class="ico">${APP_STORE_ICON}</span>
           <span><small>Próximamente</small><strong>App Store</strong></span>
         </span>
       </div>
@@ -273,8 +287,8 @@ export const LANDING_HTML = `<!doctype html>
         <h2>Una oportunidad más cerca de lo que piensas</h2>
         <p>Descarga ChambaYa y empieza a conectar con trabajo real cerca de ti.</p>
         <div class="actions" style="margin:16px 0 0;">
-          <span class="btn primary" role="button" aria-label="Próximamente en Google Play"><span class="ico">▶</span><span><small>Próximamente</small><strong>Google Play</strong></span></span>
-          <span class="btn ghost" role="button" aria-label="Próximamente en App Store"><span class="ico"></span><span><small>Próximamente</small><strong>App Store</strong></span></span>
+          <span class="btn primary" role="button" aria-label="Próximamente en Google Play"><span class="ico">${PLAY_STORE_ICON}</span><span><small>Próximamente</small><strong>Google Play</strong></span></span>
+          <span class="btn ghost" role="button" aria-label="Próximamente en App Store"><span class="ico">${APP_STORE_ICON}</span><span><small>Próximamente</small><strong>App Store</strong></span></span>
         </div>
       </div>
     </section>
