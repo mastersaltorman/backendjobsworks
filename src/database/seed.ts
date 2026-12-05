@@ -88,6 +88,8 @@ export const DEMO_USERS = [
     location: 'Coro, Falcón',
     lat: 11.4045,
     lng: -69.6736,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=70',
     bio: 'Cuenta de demostración para el rol candidato.',
   },
   {
@@ -114,6 +116,8 @@ export const DEMO_USERS = [
     location: 'Coro, Falcón',
     lat: 11.4045,
     lng: -69.6736,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=70',
     bio: 'Cuenta de demostración para el rol repartidor.',
   },
   {
