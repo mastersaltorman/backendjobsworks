@@ -63,6 +63,8 @@ export const DEMO_USERS = [
     role: UserRole.BUSINESS,
     title: 'Comercio',
     location: 'Caracas',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70',
     bio: 'Cuenta de demostración para el rol comercio.',
   },
   {
@@ -100,6 +102,10 @@ export const DEMO_JOBS = [
     isFeatured: true,
     ratingCache: 4.7,
     status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=70',
   },
   {
     id: 'c0a00000-0000-4000-8000-000000000102',
@@ -121,6 +127,10 @@ export const DEMO_JOBS = [
     isFeatured: false,
     ratingCache: 4.5,
     status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=400&q=70',
   },
   {
     id: 'c0a00000-0000-4000-8000-000000000103',
@@ -140,6 +150,10 @@ export const DEMO_JOBS = [
     isFeatured: false,
     ratingCache: 4.6,
     status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=400&q=70',
   },
 ];
 
@@ -164,7 +178,15 @@ export async function seedDemoUsers(dataSource: DataSource): Promise<number> {
   for (const demo of DEMO_USERS) {
     const email = demo.email.toLowerCase();
     const existing = await users.findOne({ where: { email } });
-    if (existing) continue;
+    if (existing) {
+      // Completar la foto del comercio demo en bases ya sembradas.
+      const avatarUrl = (demo as { avatarUrl?: string }).avatarUrl;
+      if (avatarUrl && !existing.avatarUrl) {
+        existing.avatarUrl = avatarUrl;
+        await users.save(existing);
+      }
+      continue;
+    }
 
     passwordHash ??= await argon2.hash(DEMO_PASSWORD);
 
@@ -201,7 +223,22 @@ export async function seedDemoJobs(dataSource: DataSource): Promise<number> {
 
   for (const demo of DEMO_JOBS) {
     const existing = await jobs.findOne({ where: { id: demo.id } });
-    if (existing) continue;
+    if (existing) {
+      // Completar imágenes de vacantes demo creadas antes de este cambio.
+      let changed = false;
+      const demoImage = (demo as { imageUrl?: string }).imageUrl;
+      const demoLogo = (demo as { companyLogoUrl?: string }).companyLogoUrl;
+      if (demoImage && !existing.imageUrl) {
+        existing.imageUrl = demoImage;
+        changed = true;
+      }
+      if (demoLogo && !existing.companyLogoUrl) {
+        existing.companyLogoUrl = demoLogo;
+        changed = true;
+      }
+      if (changed) await jobs.save(existing);
+      continue;
+    }
 
     try {
       await jobs.save(jobs.create({ ...demo }));

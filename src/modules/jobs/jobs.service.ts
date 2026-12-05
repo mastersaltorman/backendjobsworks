@@ -17,6 +17,7 @@ import {
   SearchOutbox,
   Skill,
   Subscription,
+  User,
 } from '../../database/entities';
 import { CreateJobDto, QueryJobsDto } from './dto/jobs.dto';
 
@@ -29,10 +30,16 @@ export class JobsService {
     @InjectRepository(Skill) private readonly skills: Repository<Skill>,
     @InjectRepository(SearchOutbox) private readonly outbox: Repository<SearchOutbox>,
     @InjectRepository(Subscription) private readonly subscriptions: Repository<Subscription>,
+    @InjectRepository(User) private readonly users: Repository<User>,
   ) {}
 
   async create(ownerId: string, dto: CreateJobDto): Promise<Record<string, unknown>> {
     await this.assertPublicationQuota(ownerId);
+
+    // Si el negocio no adjunta una foto para la vacante, usamos su foto de
+    // perfil. Así toda publicación muestra la imagen del comercio.
+    const owner = await this.users.findOne({ where: { id: ownerId } });
+    const ownerAvatar = owner?.avatarUrl?.trim() || undefined;
 
     const job = await this.jobs.save(
       this.jobs.create({
@@ -51,8 +58,8 @@ export class JobsService {
         requirements: dto.requirements ?? [],
         benefits: dto.benefits ?? [],
         urgent: dto.urgent ?? false,
-        imageUrl: dto.image_url,
-        companyLogoUrl: dto.company_logo_url,
+        imageUrl: dto.image_url?.trim() || ownerAvatar,
+        companyLogoUrl: dto.company_logo_url?.trim() || ownerAvatar,
         isFeatured: dto.is_featured ?? false,
       }),
     );

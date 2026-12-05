@@ -8,6 +8,7 @@ import {
   SearchOutbox,
   Skill,
   Subscription,
+  User,
 } from '../../database/entities';
 import { JobsController } from './jobs.controller';
 import { JobsService } from './jobs.service';
@@ -22,6 +23,7 @@ import { JobsService } from './jobs.service';
       SearchOutbox,
       Subscription,
       Plan,
+      User,
     ]),
   ],
   controllers: [JobsController],
