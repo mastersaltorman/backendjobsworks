@@ -16,6 +16,13 @@ export const DEMO_USER_IDS = {
   candidate: 'c0a00000-0000-4000-8000-000000000001',
   business: 'c0a00000-0000-4000-8000-000000000002',
   delivery: 'c0a00000-0000-4000-8000-000000000003',
+  bodega: 'c0a00000-0000-4000-8000-000000000004',
+  panaderia: 'c0a00000-0000-4000-8000-000000000005',
+  farmacia: 'c0a00000-0000-4000-8000-000000000006',
+  supermercado: 'c0a00000-0000-4000-8000-000000000007',
+  restaurante: 'c0a00000-0000-4000-8000-000000000008',
+  ferreteria: 'c0a00000-0000-4000-8000-000000000009',
+  express: 'c0a00000-0000-4000-8000-000000000010',
 } as const;
 
 const PLANS = [
@@ -45,7 +52,13 @@ const PLANS = [
 /** Contraseña de las cuentas demo. Se puede cambiar con DEMO_PASSWORD. */
 export const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'Chamba123!';
 
-/** Una cuenta por tipo de cuenta de la app (prototipo sin registro público). */
+/**
+ * Cuentas demo de la app (sin registro público).
+ *
+ * Las tres primeras son los roles de acceso que se muestran en el login. Las
+ * demás son comercios de Coro que dan vida al mapa y a las publicaciones de
+ * delivery; comparten la misma contraseña.
+ */
 export const DEMO_USERS = [
   {
     id: DEMO_USER_IDS.candidate,
@@ -53,7 +66,9 @@ export const DEMO_USERS = [
     email: 'candidato@chambaya.com',
     role: UserRole.CANDIDATE,
     title: 'Candidato',
-    location: 'Caracas',
+    location: 'Coro, Falcón',
+    lat: 11.4045,
+    lng: -69.6736,
     bio: 'Cuenta de demostración para el rol candidato.',
   },
   {
@@ -62,7 +77,9 @@ export const DEMO_USERS = [
     email: 'comercio@chambaya.com',
     role: UserRole.BUSINESS,
     title: 'Comercio',
-    location: 'Caracas',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
     avatarUrl:
       'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70',
     bio: 'Cuenta de demostración para el rol comercio.',
@@ -75,25 +92,124 @@ export const DEMO_USERS = [
     vehicleType: VehicleType.MOTORCYCLE,
     vehiclePlate: 'DEMO01',
     title: 'Repartidor',
-    location: 'Caracas',
+    location: 'Coro, Falcón',
+    lat: 11.4045,
+    lng: -69.6736,
     bio: 'Cuenta de demostración para el rol repartidor.',
+  },
+  {
+    id: DEMO_USER_IDS.bodega,
+    name: 'Bodega La Esquina',
+    email: 'bodega@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Bodega',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=600&q=70',
+    bio: 'Bodega de barrio con entregas a domicilio en el centro de Coro.',
+  },
+  {
+    id: DEMO_USER_IDS.panaderia,
+    name: 'Panadería El Trigal',
+    email: 'panaderia@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Panadería',
+    location: 'Av. Manaure con calle Zamora, Coro',
+    lat: 11.4103,
+    lng: -69.6689,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=70',
+    bio: 'Pan de todos los días, tortas y entregas a domicilio.',
+  },
+  {
+    id: DEMO_USER_IDS.farmacia,
+    name: 'Farmacia San Rafael',
+    email: 'farmacia@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Farmacia',
+    location: 'Av. Manaure, sector Centro, Coro',
+    lat: 11.4021,
+    lng: -69.6765,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=70',
+    bio: 'Medicamentos y artículos de cuidado personal con entrega en Coro.',
+  },
+  {
+    id: DEMO_USER_IDS.supermercado,
+    name: 'Supermercado Manaure',
+    email: 'supermercado@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Supermercado',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3998,
+    lng: -69.6801,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=70',
+    bio: 'Mercado completo y delivery de compras en la avenida Manaure.',
+  },
+  {
+    id: DEMO_USER_IDS.restaurante,
+    name: 'Restaurante Doña Rosa',
+    email: 'restaurante@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Restaurante',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4124,
+    lng: -69.6662,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=70',
+    bio: 'Almuerzos criollos y entregas a domicilio al mediodía.',
+  },
+  {
+    id: DEMO_USER_IDS.ferreteria,
+    name: 'Ferretería Coro',
+    email: 'ferreteria@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Ferretería',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4056,
+    lng: -69.6788,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=600&q=70',
+    bio: 'Herramientas y materiales con cadetería en la ciudad.',
+  },
+  {
+    id: DEMO_USER_IDS.express,
+    name: 'Coro Express Delivery',
+    email: 'coroexpress@chambaya.com',
+    role: UserRole.BUSINESS,
+    title: 'Delivery',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3968,
+    lng: -69.6703,
+    avatarUrl:
+      'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=70',
+    bio: 'Servicio de mensajería y encomiendas en Coro y alrededores.',
   },
 ];
 
-/** Vacantes de ejemplo, con IDs fijos para que existan en toda instancia. */
+/**
+ * Publicaciones de ejemplo con IDs fijos.
+ *
+ * Todas las ubicaciones giran alrededor de la avenida Manaure, en Coro
+ * (Falcón), para que Inicio y el mapa muestren la demo en una sola ciudad.
+ * Varias publicaciones son pedidos de delivery de comercios distintos.
+ */
 export const DEMO_JOBS = [
   {
     id: 'c0a00000-0000-4000-8000-000000000101',
     ownerId: DEMO_USER_IDS.business,
     title: 'Asistente de tienda',
     company: 'Comercio Demo',
-    location: 'Caracas, DC',
-    lat: 10.4806,
-    lng: -66.9036,
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
     type: JobType.ONSITE,
     category: 'Ventas',
     description:
-      'Atiende clientes, repone mercancía y apoya el cierre de caja en una tienda de barrio.',
+      'Atiende clientes, repone mercancía y apoya el cierre de caja en una tienda de la avenida Manaure.',
     requirements: ['Buena atención al público', 'Disponibilidad de tarde'],
     benefits: ['Pago semanal', 'Bono por metas'],
     salaryMin: 250,
@@ -112,13 +228,13 @@ export const DEMO_JOBS = [
     ownerId: DEMO_USER_IDS.business,
     title: 'Repartidor de pedidos',
     company: 'Comercio Demo',
-    location: 'Caracas, DC',
-    lat: 10.4806,
-    lng: -66.9036,
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
     type: JobType.HOME_SERVICE,
     category: 'Logística',
     description:
-      'Entrega pedidos en moto dentro de la ciudad. Se paga por entrega más base diaria.',
+      'Entrega pedidos en moto dentro de Coro. Se paga por entrega más base diaria.',
     requirements: ['Moto propia', 'Licencia vigente'],
     benefits: ['Combustible pagado', 'Horario flexible'],
     salaryMin: 300,
@@ -155,6 +271,331 @@ export const DEMO_JOBS = [
     companyLogoUrl:
       'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=400&q=70',
   },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000104',
+    ownerId: DEMO_USER_IDS.bodega,
+    title: 'Cajero para bodega',
+    company: 'Bodega La Esquina',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
+    type: JobType.ONSITE,
+    category: 'Ventas',
+    description:
+      'Cobra, despacha y atiende a los clientes de la bodega. Turno de 6 horas de lunes a sábado.',
+    requirements: ['Manejo de caja', 'Responsabilidad'],
+    benefits: ['Pago semanal', 'Comida incluida'],
+    salaryMin: 180,
+    salaryMax: 260,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.4,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000105',
+    ownerId: DEMO_USER_IDS.bodega,
+    title: 'Delivery en moto para bodega',
+    company: 'Bodega La Esquina',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4078,
+    lng: -69.6712,
+    type: JobType.HOME_SERVICE,
+    category: 'Delivery',
+    description:
+      'Lleva pedidos de la bodega a domicilios cercanos en el centro de Coro. Ideal para medio tiempo.',
+    requirements: ['Moto propia', 'Conocimiento de Coro'],
+    benefits: ['Pago por entrega', 'Horario flexible'],
+    salaryMin: 150,
+    salaryMax: 300,
+    urgent: true,
+    isFeatured: false,
+    ratingCache: 4.3,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000106',
+    ownerId: DEMO_USER_IDS.panaderia,
+    title: 'Repartidor de pan y tortas',
+    company: 'Panadería El Trigal',
+    location: 'Av. Manaure con calle Zamora, Coro',
+    lat: 11.4103,
+    lng: -69.6689,
+    type: JobType.HOME_SERVICE,
+    category: 'Delivery',
+    description:
+      'Entrega pedidos de panadería y tortas por encargo en Coro. Se trabaja en la mañana y al mediodía.',
+    requirements: ['Moto o bicicleta', 'Puntualidad'],
+    benefits: ['Propinas del cliente', 'Desayuno incluido'],
+    salaryMin: 160,
+    salaryMax: 320,
+    urgent: true,
+    isFeatured: true,
+    ratingCache: 4.8,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000107',
+    ownerId: DEMO_USER_IDS.panaderia,
+    title: 'Ayudante de panadería',
+    company: 'Panadería El Trigal',
+    location: 'Av. Manaure con calle Zamora, Coro',
+    lat: 11.4103,
+    lng: -69.6689,
+    type: JobType.ONSITE,
+    category: 'Alimentos',
+    description:
+      'Apoya en la preparación y el horneado del pan. No se requiere experiencia previa.',
+    requirements: ['Disponibilidad de madrugada', 'Aprender rápido'],
+    benefits: ['Capacitación', 'Pan para llevar a casa'],
+    salaryMin: 200,
+    salaryMax: 300,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.6,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000108',
+    ownerId: DEMO_USER_IDS.farmacia,
+    title: 'Motorizado para entregas de medicinas',
+    company: 'Farmacia San Rafael',
+    location: 'Av. Manaure, sector Centro, Coro',
+    lat: 11.4021,
+    lng: -69.6765,
+    type: JobType.HOME_SERVICE,
+    category: 'Delivery',
+    description:
+      'Entrega medicamentos y artículos de cuidado personal a domicilio en Coro. Requiere moto propia.',
+    requirements: ['Moto propia', 'Licencia de conducir', 'Seriedad'],
+    benefits: ['Pago diario', 'Seguro de moto'],
+    salaryMin: 220,
+    salaryMax: 400,
+    urgent: true,
+    isFeatured: true,
+    ratingCache: 4.9,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000109',
+    ownerId: DEMO_USER_IDS.farmacia,
+    title: 'Auxiliar de farmacia',
+    company: 'Farmacia San Rafael',
+    location: 'Av. Manaure, sector Centro, Coro',
+    lat: 11.4021,
+    lng: -69.6765,
+    type: JobType.ONSITE,
+    category: 'Salud',
+    description:
+      'Atiende al público, organiza inventario y apoya en la venta de medicamentos de venta libre.',
+    requirements: ['Bachiller', 'Buena atención al público'],
+    benefits: ['Descanso dominical', 'Descuento en la farmacia'],
+    salaryMin: 240,
+    salaryMax: 360,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.5,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000110',
+    ownerId: DEMO_USER_IDS.supermercado,
+    title: 'Repartidor de mercado a domicilio',
+    company: 'Supermercado Manaure',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3998,
+    lng: -69.6801,
+    type: JobType.HOME_SERVICE,
+    category: 'Logística',
+    description:
+      'Lleva compras del supermercado a casas de Coro. Necesitas moto y capacidad de cargar bolsas.',
+    requirements: ['Moto propia', 'Licencia vigente', 'Conocer la ciudad'],
+    benefits: ['Combustible pagado', 'Pago semanal'],
+    salaryMin: 280,
+    salaryMax: 480,
+    urgent: true,
+    isFeatured: true,
+    ratingCache: 4.7,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000111',
+    ownerId: DEMO_USER_IDS.supermercado,
+    title: 'Reponedor de anaquel',
+    company: 'Supermercado Manaure',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3998,
+    lng: -69.6801,
+    type: JobType.ONSITE,
+    category: 'Ventas',
+    description:
+      'Ordena y repone la mercancía en los anaqueles. Turno rotativo con un día libre entre semana.',
+    requirements: ['Esfuerzo físico', 'Puntualidad'],
+    benefits: ['Comida incluida', 'Día libre entre semana'],
+    salaryMin: 230,
+    salaryMax: 330,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.3,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000112',
+    ownerId: DEMO_USER_IDS.restaurante,
+    title: 'Delivery de almuerzos',
+    company: 'Restaurante Doña Rosa',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4124,
+    lng: -69.6662,
+    type: JobType.HOME_SERVICE,
+    category: 'Delivery',
+    description:
+      'Reparte almuerzos a oficinas y casas de Coro entre las 11:00 y las 2:00 p. m.',
+    requirements: ['Moto propia', 'Disponibilidad al mediodía'],
+    benefits: ['Almuerzo gratis', 'Pago por entrega'],
+    salaryMin: 140,
+    salaryMax: 280,
+    urgent: true,
+    isFeatured: false,
+    ratingCache: 4.6,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000113',
+    ownerId: DEMO_USER_IDS.restaurante,
+    title: 'Mesonero para restaurante',
+    company: 'Restaurante Doña Rosa',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4124,
+    lng: -69.6662,
+    type: JobType.ONSITE,
+    category: 'Gastronomía',
+    description:
+      'Atiende mesas, toma pedidos y apoya en el servicio del mediodía y la noche.',
+    requirements: ['Experiencia en atención', 'Buena presencia'],
+    benefits: ['Propinas', 'Comida incluida'],
+    salaryMin: 200,
+    salaryMax: 320,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.4,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000114',
+    ownerId: DEMO_USER_IDS.ferreteria,
+    title: 'Cadete para ferretería',
+    company: 'Ferretería Coro',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4056,
+    lng: -69.6788,
+    type: JobType.HOME_SERVICE,
+    category: 'Mensajería',
+    description:
+      'Lleva materiales y herramientas pequeñas a obras y casas de Coro. Jornada de medio tiempo.',
+    requirements: ['Moto propia', 'Responsabilidad'],
+    benefits: ['Pago por entrega', 'Horario flexible'],
+    salaryMin: 160,
+    salaryMax: 300,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.2,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000115',
+    ownerId: DEMO_USER_IDS.express,
+    title: 'Mensajero motorizado',
+    company: 'Coro Express Delivery',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.3968,
+    lng: -69.6703,
+    type: JobType.HOME_SERVICE,
+    category: 'Delivery',
+    description:
+      'Reparte documentos y paquetes en Coro y sectores cercanos. Se trabaja por turnos y con pago diario.',
+    requirements: ['Moto propia', 'Licencia vigente', 'GPS en el teléfono'],
+    benefits: ['Pago diario', 'Combustible pagado', 'Turnos flexibles'],
+    salaryMin: 250,
+    salaryMax: 450,
+    urgent: true,
+    isFeatured: true,
+    ratingCache: 4.8,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=400&q=70',
+  },
+  {
+    id: 'c0a00000-0000-4000-8000-000000000116',
+    ownerId: DEMO_USER_IDS.express,
+    title: 'Repartidor de encomiendas',
+    company: 'Coro Express Delivery',
+    location: 'Av. Manaure, Coro, Falcón',
+    lat: 11.4147,
+    lng: -69.6742,
+    type: JobType.HOME_SERVICE,
+    category: 'Logística',
+    description:
+      'Recoge y entrega encomiendas de comercios aliados. Ruta asignada al inicio del turno.',
+    requirements: ['Moto propia', 'Buena ruta de la ciudad'],
+    benefits: ['Pago semanal', 'Bono por puntualidad'],
+    salaryMin: 280,
+    salaryMax: 520,
+    urgent: false,
+    isFeatured: false,
+    ratingCache: 4.5,
+    status: JobStatus.ACTIVE,
+    imageUrl:
+      'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=1200&q=70',
+    companyLogoUrl:
+      'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=400&q=70',
+  },
 ];
 
 /** Siembra idempotente de planes. Se usa en local y en el bootstrap de producción. */
@@ -179,12 +620,29 @@ export async function seedDemoUsers(dataSource: DataSource): Promise<number> {
     const email = demo.email.toLowerCase();
     const existing = await users.findOne({ where: { email } });
     if (existing) {
-      // Completar la foto del comercio demo en bases ya sembradas.
+      // Completar datos de cuentas demo creadas antes de este cambio: foto y
+      // ubicación en Coro (antes estaban en Caracas).
+      let changed = false;
       const avatarUrl = (demo as { avatarUrl?: string }).avatarUrl;
       if (avatarUrl && !existing.avatarUrl) {
         existing.avatarUrl = avatarUrl;
-        await users.save(existing);
+        changed = true;
       }
+      if (demo.location && existing.location !== demo.location) {
+        existing.location = demo.location;
+        changed = true;
+      }
+      const lat = (demo as { lat?: number }).lat;
+      const lng = (demo as { lng?: number }).lng;
+      if (lat != null && existing.lat !== lat) {
+        existing.lat = lat;
+        changed = true;
+      }
+      if (lng != null && existing.lng !== lng) {
+        existing.lng = lng;
+        changed = true;
+      }
+      if (changed) await users.save(existing);
       continue;
     }
 
@@ -245,10 +703,27 @@ export async function seedDemoJobs(dataSource: DataSource): Promise<number> {
   for (const demo of DEMO_JOBS) {
     const existing = await jobs.findOne({ where: { id: demo.id } });
     if (existing) {
-      // Completar imágenes de vacantes demo creadas antes de este cambio.
+      // Bases sembradas antes tenían las vacantes en Caracas. Se sincroniza la
+      // ubicación para que Inicio/mapa muestren Coro, sin tocar fotos cargadas
+      // por el usuario.
       let changed = false;
       const demoImage = (demo as { imageUrl?: string }).imageUrl;
       const demoLogo = (demo as { companyLogoUrl?: string }).companyLogoUrl;
+      const location = (demo as { location?: string }).location;
+      const lat = (demo as { lat?: number }).lat;
+      const lng = (demo as { lng?: number }).lng;
+      if (location && existing.location !== location) {
+        existing.location = location;
+        changed = true;
+      }
+      if (lat != null && existing.lat !== lat) {
+        existing.lat = lat;
+        changed = true;
+      }
+      if (lng != null && existing.lng !== lng) {
+        existing.lng = lng;
+        changed = true;
+      }
       if (demoImage && !existing.imageUrl) {
         existing.imageUrl = demoImage;
         changed = true;
@@ -274,39 +749,48 @@ export async function seedDemoJobs(dataSource: DataSource): Promise<number> {
 }
 
 /**
- * Da al comercio demo un plan con varias publicaciones.
+ * Da plan Premium a los comercios demo.
  *
- * Las 3 vacantes de ejemplo cuentan como publicaciones activas del comercio.
- * Sin plan, `createJob` permite 1 y el botón "Publicar" fallaría con "límite
- * alcanzado" en una base recién sembrada. La suscripción es idempotente y con
- * ID fijo, igual que las cuentas.
+ * Cada comercio sembrado tiene más de una publicación activa. Sin plan,
+ * `createJob` permitiría 1 y el botón "Publicar" fallaría con "límite
+ * alcanzado" al entrar con cualquiera de las cuentas de comercio. La
+ * suscripción es idempotente y con ID fijo, igual que las cuentas.
  */
-export async function seedDemoSubscription(dataSource: DataSource): Promise<boolean> {
+export async function seedDemoSubscription(dataSource: DataSource): Promise<number> {
   const subscriptions = dataSource.getRepository(Subscription);
   const plans = dataSource.getRepository(Plan);
-  const id = 'c0a00000-0000-4000-8000-000000000201';
-
-  const existing = await subscriptions.findOne({ where: { id } });
-  if (existing) return false;
 
   const plan = await plans.findOne({ where: { name: 'Premium' } });
-  if (!plan) return false;
+  if (!plan) return 0;
 
-  try {
-    await subscriptions.save(
-      subscriptions.create({
-        id,
-        userId: DEMO_USER_IDS.business,
-        planId: plan.id,
-        status: SubscriptionStatus.ACTIVE,
-        provider: 'demo',
-        currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000),
-      }),
-    );
-    return true;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (/duplicate|unique/i.test(message)) return false;
-    throw error;
+  const businesses = DEMO_USERS.filter((demo) => demo.role === UserRole.BUSINESS);
+  let created = 0;
+
+  for (const [index, business] of businesses.entries()) {
+    const id = `c0a00000-0000-4000-8000-0000000002${String(index + 1).padStart(2, '0')}`;
+
+    const existing = await subscriptions.findOne({
+      where: [{ id }, { userId: business.id }],
+    });
+    if (existing) continue;
+
+    try {
+      await subscriptions.save(
+        subscriptions.create({
+          id,
+          userId: business.id,
+          planId: plan.id,
+          status: SubscriptionStatus.ACTIVE,
+          provider: 'demo',
+          currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000),
+        }),
+      );
+      created += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/duplicate|unique/i.test(message)) throw error;
+    }
   }
+
+  return created;
 }
