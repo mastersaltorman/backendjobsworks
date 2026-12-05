@@ -62,7 +62,8 @@ export const LANDING_HTML = `<!doctype html>
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.5px; }
+    .brand { display: flex; align-items: center; gap: 0; font-weight: 800; font-size: 22px; letter-spacing: -.5px; }
+    .brand .name { display: block; }
     .brand span { color: var(--yellow); }
     .mark {
       width: 40px; height: 40px; border-radius: 13px; background: var(--yellow);
@@ -157,7 +158,7 @@ export const LANDING_HTML = `<!doctype html>
   <div class="glow one"></div><div class="glow two"></div>
   <main class="wrap">
     <header>
-      <div class="brand"><div class="mark">C</div>Chamba<span>Ya</span></div>
+      <div class="brand"><div class="mark">C</div><div class="name">Chamba<span>Ya</span></div></div>
       <div class="tag">Trabajo cerca de ti</div>
     </header>
 
