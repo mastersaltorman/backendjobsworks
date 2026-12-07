@@ -388,12 +388,6 @@ ${LANDING_SHOTS.map(
             <p class="rights" style="margin-top:12px;">Escríbenos para dudas, alquiler de la plataforma o personalización del proyecto.</p>
           </article>
         </div>
-        <div class="col-12 col-lg-6">
-          <article class="panel">
-            <h3>Aviso</h3>
-            <p class="rights">Este sitio es una plantilla de demostración creada por C Samuel Molina para ser presentada a clientes. Queda prohibido su uso, reproducción o distribución con fines distintos a la demostración, sin autorización expresa de su autor.</p>
-          </article>
-        </div>
       </div>
     </section>
 
@@ -409,7 +403,7 @@ ${LANDING_SHOTS.map(
     </section>
 
     <footer class="d-flex justify-content-between flex-wrap gap-2">
-      <div>© ChambaYa — C Samuel Molina · <a href="mailto:mrmolina2017@gmail.com">mrmolina2017@gmail.com</a></div>
+      <div>© ChambaYa — demo por Samuel Molina</div>
       <div>Trabajo y oportunidades cerca de ti.</div>
     </footer>
   </main>
