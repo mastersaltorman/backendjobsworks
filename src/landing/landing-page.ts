@@ -144,6 +144,12 @@ export const LANDING_HTML = `<!doctype html>
     .benefit p { margin: 0; font-size: 13px; color: var(--muted); }
     .list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
     .list li + li { margin-top: 8px; }
+    a { color: var(--yellow-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .owner { display: flex; flex-direction: column; gap: 6px; }
+    .owner .who { font-size: 16px; font-weight: 700; color: var(--text); }
+    .owner .mail { font-size: 14px; word-break: break-all; }
+    .rights { font-size: 13px; color: var(--muted); margin: 0; }
     .panel {
       background: linear-gradient(160deg, var(--night-2), var(--night-3));
       border: 1px solid var(--line); border-radius: 20px; padding: 24px; height: 100%;
@@ -368,6 +374,29 @@ ${LANDING_SHOTS.map(
       </div>
     </section>
 
+    <section class="section" aria-label="Información y contacto">
+      <h2>Información</h2>
+      <p class="sub">Plantilla de demostración para presentación a clientes de ChambaYa.</p>
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <article class="panel">
+            <h3>Contacto</h3>
+            <div class="owner">
+              <span class="who">C Samuel Molina</span>
+              <span class="mail"><a href="mailto:mrmolina2017@gmail.com">mrmolina2017@gmail.com</a></span>
+            </div>
+            <p class="rights" style="margin-top:12px;">Escríbenos para dudas, alquiler de la plataforma o personalización del proyecto.</p>
+          </article>
+        </div>
+        <div class="col-12 col-lg-6">
+          <article class="panel">
+            <h3>Aviso</h3>
+            <p class="rights">Este sitio es una plantilla de demostración creada por C Samuel Molina para ser presentada a clientes. Queda prohibido su uso, reproducción o distribución con fines distintos a la demostración, sin autorización expresa de su autor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="cta d-flex flex-wrap align-items-center justify-content-between gap-3" aria-label="Descarga">
       <div>
         <h2>Una oportunidad más cerca de lo que piensas</h2>
@@ -380,7 +409,7 @@ ${LANDING_SHOTS.map(
     </section>
 
     <footer class="d-flex justify-content-between flex-wrap gap-2">
-      <div>© ChambaYa</div>
+      <div>© ChambaYa — C Samuel Molina · <a href="mailto:mrmolina2017@gmail.com">mrmolina2017@gmail.com</a></div>
       <div>Trabajo y oportunidades cerca de ti.</div>
     </footer>
   </main>
