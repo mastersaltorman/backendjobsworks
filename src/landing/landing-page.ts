@@ -3,8 +3,10 @@
  * a personas y negocios de forma clara, sin detalles técnicos.
  *
  * Usa Bootstrap 5.3.3 por CDN (con integrity/SRI) para grilla, utilidades y
- * componentes; el tema oscuro y los acentos son CSS propio que se aplica
- * encima de Bootstrap.
+ * componentes; el tema oscuro (por defecto) y el tema claro, más los acentos,
+ * son CSS propio que se aplica encima de Bootstrap. El toggle `#theme-toggle`
+ * cambia `data-bs-theme` y persiste la elección; el isotipo y su paleta de
+ * marca no cambian entre temas.
  */
 
 import { LANDING_SHOTS } from './shots.generated';
@@ -34,9 +36,9 @@ const LOGO_MARK = `<svg viewBox="72 72 176 176" aria-hidden="true" focusable="fa
   <path fill="currentColor" d="${LOGO_PATH_PIN}" />
 </svg>`;
 
-/** Favicon: isotipo en la teja amarilla de la marca. */
+/** Favicon: isotipo en la teja negra de la marca (C amarilla, igual que el icono). */
 const LOGO_FAVICON = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" rx="72" fill="#EAB308"/><path fill="#0B0D14" d="${LOGO_PATH_C}"/><path fill="#0B0D14" d="${LOGO_PATH_PIN}"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" rx="72" fill="#0B0D14"/><path fill="#EAB308" d="${LOGO_PATH_C}"/><path fill="#EAB308" d="${LOGO_PATH_PIN}"/></svg>`,
 )}`;
 
 /** Bootstrap 5.3.3 (jsDelivr) con hash de integridad calculado sobre el archivo. */
@@ -47,6 +49,52 @@ const BOOTSTRAP_CSS = `<link
   crossorigin="anonymous"
 />`;
 
+/**
+ * Script externo del toggle de tema (CSP de Helmet bloquea `<script>` inline).
+ * Tema inicial: `localStorage` → oscuro. Persiste la elección en
+ * `chambaya-landing-theme`. El HTML nace en `data-bs-theme="dark"`; el script
+ * aplica la preferencia guardada si existe. Tema claro es opt-in.
+ */
+const LANDING_THEME_JS = `(function () {
+  var root = document.documentElement;
+  var STORAGE_KEY = 'chambaya-landing-theme';
+
+  function readStored() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+  function writeStored(value) {
+    try { localStorage.setItem(STORAGE_KEY, value); } catch (e) { /* sin persistencia */ }
+  }
+  function current() { return root.getAttribute('data-bs-theme') === 'light' ? 'light' : 'dark'; }
+
+  function setTheme(theme, persist) {
+    var light = theme === 'light';
+    root.setAttribute('data-bs-theme', light ? 'light' : 'dark');
+    if (persist) writeStored(light ? 'light' : 'dark');
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    btn.setAttribute('aria-label', light ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+    btn.textContent = light ? '\\uD83C\\uDF19 Oscuro' : '\\u2600\\uFE0F Claro';
+  }
+
+  var stored = readStored();
+  var initial = stored === 'light' || stored === 'dark' ? stored : 'dark';
+  setTheme(initial, false);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTheme(current(), false);
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      setTheme(current() === 'light' ? 'dark' : 'light', true);
+    });
+  });
+})();`;
+
+/** Script servido por `/landing-theme.js`. */
+export const LANDING_THEME_SCRIPT = LANDING_THEME_JS;
+
 export const LANDING_HTML = `<!doctype html>
 <html lang="es" data-bs-theme="dark">
 <head>
@@ -56,17 +104,45 @@ export const LANDING_HTML = `<!doctype html>
   <title>ChambaYa — Trabajo y oportunidades cerca de ti</title>
   <meta name="description" content="ChambaYa conecta personas que buscan trabajo con negocios que necesitan ayuda y repartidores listos para entregar." />
   ${BOOTSTRAP_CSS}
+  <script src="/landing-theme.js" defer></script>
   <style>
+    /* Identidad de marca (no cambia con el tema). */
     :root {
+      --yellow: #eab308;
+      --on-yellow: #0b0d14;
+      --mark-bg: #0b0d14;
+      --mark-fg: #eab308;
+      --green: #10b981;
+    }
+
+    /* Tema oscuro (por defecto). */
+    [data-bs-theme="dark"] {
       --night: #0b0d14;
       --night-2: #10141f;
       --night-3: #161b29;
-      --yellow: #eab308;
       --yellow-soft: #facc15;
       --green: #10b981;
       --text: #f8fafc;
       --muted: #94a3b8;
       --line: #1e2538;
+      --header-bg: rgba(11, 13, 20, .86);
+      --step-bg: rgba(16, 20, 31, .7);
+      --glow-opacity: .15;
+    }
+
+    /* Tema claro. */
+    [data-bs-theme="light"] {
+      --night: #f8fafc;
+      --night-2: #ffffff;
+      --night-3: #f1f5f9;
+      --yellow-soft: #a16207;
+      --green: #059669;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --header-bg: rgba(248, 250, 252, .88);
+      --step-bg: rgba(255, 255, 255, .9);
+      --glow-opacity: .10;
     }
     * { box-sizing: border-box; }
     body {
@@ -82,7 +158,7 @@ export const LANDING_HTML = `<!doctype html>
       position: fixed;
       border-radius: 999px;
       filter: blur(90px);
-      opacity: .15;
+      opacity: var(--glow-opacity);
       pointer-events: none;
       z-index: 0;
     }
@@ -92,19 +168,28 @@ export const LANDING_HTML = `<!doctype html>
     header {
       position: sticky; top: 0; z-index: 20;
       margin-bottom: 8px; padding: 14px 0;
-      background: rgba(11, 13, 20, .86);
+      background: var(--header-bg);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
     }
     .brand { display: flex; align-items: center; gap: 0; font-weight: 800; font-size: 22px; letter-spacing: -.5px; }
     .brand .name { display: block; }
-    .brand span { color: var(--yellow); }
+    .brand span { color: var(--yellow-soft); }
     .mark {
-      width: 40px; height: 40px; border-radius: 13px; background: var(--yellow);
-      display: grid; place-items: center; color: var(--night); font-size: 24px; font-weight: 900;
+      width: 40px; height: 40px; border-radius: 13px; background: var(--mark-bg);
+      display: grid; place-items: center; color: var(--mark-fg); font-size: 24px; font-weight: 900;
     }
     .mark svg { width: 26px; height: 26px; display: block; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--night-2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 8px 14px; font-size: 12px; font-weight: 700; line-height: 1;
+      cursor: pointer; white-space: nowrap;
+    }
+    .theme-toggle:hover { border-color: var(--yellow); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
     .tag {
       font-size: 12px; color: var(--muted); border: 1px solid var(--line);
       background: var(--night-2); padding: 7px 12px; border-radius: 999px;
@@ -112,11 +197,11 @@ export const LANDING_HTML = `<!doctype html>
     .hero { padding: 72px 0 44px; max-width: 760px; }
     .pill {
       display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.4px;
-      color: var(--night); background: var(--yellow); padding: 7px 12px; border-radius: 999px;
+      color: var(--on-yellow); background: var(--yellow); padding: 7px 12px; border-radius: 999px;
       text-transform: uppercase;
     }
     h1 { font-size: clamp(38px, 7vw, 66px); line-height: 1.02; margin: 20px 0 16px; letter-spacing: -2px; }
-    h1 span { color: var(--yellow); }
+    h1 span { color: var(--yellow-soft); }
     .lead { font-size: 18px; color: var(--muted); max-width: 660px; margin: 0 0 26px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .btn {
@@ -124,7 +209,7 @@ export const LANDING_HTML = `<!doctype html>
       padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 14px;
       border: 1px solid var(--line); cursor: default; user-select: none;
     }
-    .btn.primary { background: var(--yellow); color: var(--night); border-color: var(--yellow); }
+    .btn.primary { background: var(--yellow); color: var(--on-yellow); border-color: var(--yellow); }
     .btn.ghost { background: var(--night-2); color: var(--text); }
     .btn small { display: block; font-size: 10px; font-weight: 600; opacity: .8; line-height: 1.2; }
     .btn strong { display: block; font-size: 14px; line-height: 1.2; }
@@ -140,17 +225,17 @@ export const LANDING_HTML = `<!doctype html>
     }
     .icon {
       width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
-      background: rgba(234,179,8,.12); color: var(--yellow); font-size: 22px; margin-bottom: 14px;
+      background: rgba(234,179,8,.12); color: var(--yellow-soft); font-size: 22px; margin-bottom: 14px;
     }
-    .icon.green { background: rgba(16,185,129,.12); color: #34d399; }
+    .icon.green { background: rgba(16,185,129,.12); color: var(--green); }
     .card h3 { font-size: 18px; margin: 0 0 8px; }
     .card p { font-size: 14px; color: var(--muted); margin: 0; }
     .step {
       border: 1px solid var(--line); border-radius: 18px; padding: 22px;
-      background: rgba(16,20,31,.7);
+      background: var(--step-bg);
     }
     .num {
-      width: 30px; height: 30px; border-radius: 9px; background: var(--yellow); color: var(--night);
+      width: 30px; height: 30px; border-radius: 9px; background: var(--yellow); color: var(--on-yellow);
       display: grid; place-items: center; font-weight: 800; font-size: 14px; margin-bottom: 14px;
     }
     .step h3 { font-size: 16px; margin: 0 0 6px; }
@@ -209,7 +294,10 @@ export const LANDING_HTML = `<!doctype html>
   <header class="sticky-top">
     <div class="container d-flex align-items-center justify-content-between gap-3">
       <div class="brand d-flex align-items-center"><div class="mark" aria-hidden="true">${LOGO_MARK}</div><div class="name">Chamba<span>Ya</span></div></div>
-      <div class="tag">Trabajo cerca de ti</div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="tag">Trabajo cerca de ti</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Cambiar a tema claro" aria-pressed="false">☀️ Claro</button>
+      </div>
     </div>
   </header>
 
