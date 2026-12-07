@@ -3,10 +3,8 @@
  * a personas y negocios de forma clara, sin detalles técnicos.
  *
  * Usa Bootstrap 5.3.3 por CDN (con integrity/SRI) para grilla, utilidades y
- * componentes; el tema oscuro (por defecto) y el tema claro, más los acentos,
- * son CSS propio que se aplica encima de Bootstrap. El toggle `#theme-toggle`
- * cambia `data-bs-theme` y persiste la elección; el isotipo y su paleta de
- * marca no cambian entre temas.
+ * componentes; el tema claro y los acentos son CSS propio que se aplica
+ * encima de Bootstrap. La paleta de marca se conserva entre temas.
  */
 
 import { LANDING_SHOTS } from './shots.generated';
@@ -49,54 +47,8 @@ const BOOTSTRAP_CSS = `<link
   crossorigin="anonymous"
 />`;
 
-/**
- * Script externo del toggle de tema (CSP de Helmet bloquea `<script>` inline).
- * Tema inicial: `localStorage` → oscuro. Persiste la elección en
- * `chambaya-landing-theme`. El HTML nace en `data-bs-theme="dark"`; el script
- * aplica la preferencia guardada si existe. Tema claro es opt-in.
- */
-const LANDING_THEME_JS = `(function () {
-  var root = document.documentElement;
-  var STORAGE_KEY = 'chambaya-landing-theme';
-
-  function readStored() {
-    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
-  }
-  function writeStored(value) {
-    try { localStorage.setItem(STORAGE_KEY, value); } catch (e) { /* sin persistencia */ }
-  }
-  function current() { return root.getAttribute('data-bs-theme') === 'light' ? 'light' : 'dark'; }
-
-  function setTheme(theme, persist) {
-    var light = theme === 'light';
-    root.setAttribute('data-bs-theme', light ? 'light' : 'dark');
-    if (persist) writeStored(light ? 'light' : 'dark');
-    var btn = document.getElementById('theme-toggle');
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-    btn.setAttribute('aria-label', light ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
-    btn.textContent = light ? '\\uD83C\\uDF19 Oscuro' : '\\u2600\\uFE0F Claro';
-  }
-
-  var stored = readStored();
-  var initial = stored === 'light' || stored === 'dark' ? stored : 'dark';
-  setTheme(initial, false);
-
-  document.addEventListener('DOMContentLoaded', function () {
-    setTheme(current(), false);
-    var btn = document.getElementById('theme-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      setTheme(current() === 'light' ? 'dark' : 'light', true);
-    });
-  });
-})();`;
-
-/** Script servido por `/landing-theme.js`. */
-export const LANDING_THEME_SCRIPT = LANDING_THEME_JS;
-
 export const LANDING_HTML = `<!doctype html>
-<html lang="es" data-bs-theme="dark">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -104,7 +56,6 @@ export const LANDING_HTML = `<!doctype html>
   <title>ChambaYa — Trabajo y oportunidades cerca de ti</title>
   <meta name="description" content="ChambaYa conecta personas que buscan trabajo con negocios que necesitan ayuda y repartidores listos para entregar." />
   ${BOOTSTRAP_CSS}
-  <script src="/landing-theme.js" defer></script>
   <style>
     /* Identidad de marca (no cambia con el tema). */
     :root {
@@ -115,7 +66,7 @@ export const LANDING_HTML = `<!doctype html>
       --green: #10b981;
     }
 
-    /* Tema oscuro (por defecto). */
+    /* Tema oscuro (soportado, no activado). */
     [data-bs-theme="dark"] {
       --night: #0b0d14;
       --night-2: #10141f;
@@ -130,7 +81,7 @@ export const LANDING_HTML = `<!doctype html>
       --glow-opacity: .15;
     }
 
-    /* Tema claro. */
+    /* Tema claro (activo). */
     [data-bs-theme="light"] {
       --night: #f8fafc;
       --night-2: #ffffff;
@@ -181,15 +132,6 @@ export const LANDING_HTML = `<!doctype html>
       display: grid; place-items: center; color: var(--mark-fg); font-size: 24px; font-weight: 900;
     }
     .mark svg { width: 26px; height: 26px; display: block; }
-    .theme-toggle {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--night-2); color: var(--text);
-      border: 1px solid var(--line); border-radius: 999px;
-      padding: 8px 14px; font-size: 12px; font-weight: 700; line-height: 1;
-      cursor: pointer; white-space: nowrap;
-    }
-    .theme-toggle:hover { border-color: var(--yellow); }
-    .theme-toggle:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
     .tag {
       font-size: 12px; color: var(--muted); border: 1px solid var(--line);
       background: var(--night-2); padding: 7px 12px; border-radius: 999px;
@@ -294,10 +236,7 @@ export const LANDING_HTML = `<!doctype html>
   <header class="sticky-top">
     <div class="container d-flex align-items-center justify-content-between gap-3">
       <div class="brand d-flex align-items-center"><div class="mark" aria-hidden="true">${LOGO_MARK}</div><div class="name">Chamba<span>Ya</span></div></div>
-      <div class="d-flex align-items-center gap-2">
-        <div class="tag">Trabajo cerca de ti</div>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Cambiar a tema claro" aria-pressed="false">☀️ Claro</button>
-      </div>
+      <div class="tag">Trabajo cerca de ti</div>
     </div>
   </header>
 

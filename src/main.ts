@@ -11,7 +11,7 @@ import { apiPrefix } from './common/api-prefix';
 import { corsCredentials, corsOriginOption } from './common/cors';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { isServerlessRuntime } from './common/runtime';
-import { LANDING_HTML, LANDING_THEME_SCRIPT } from './landing/landing-page';
+import { LANDING_HTML } from './landing/landing-page';
 
 type RequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
 
@@ -53,11 +53,6 @@ async function createApi(): Promise<NestExpressApplication> {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
     res.end(LANDING_HTML);
-  });
-  express.get('/landing-theme.js', (_req: IncomingMessage, res: ServerResponse) => {
-    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
-    res.end(LANDING_THEME_SCRIPT);
   });
   app.setGlobalPrefix(prefix);
   // Servir Swagger UI con assets embebidos: en Vercel node_modules/swagger-ui-dist no entra al bundle.
