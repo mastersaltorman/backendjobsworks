@@ -408,7 +408,7 @@ export const LANDING_HTML = `<!doctype html>
 ${LANDING_SHOTS.map(
   (shot) => `        <div class="col-6 col-lg-3">
           <figure class="shot">
-            <div class="phone"><img class="img-fluid" src="${shot.dataUri}" alt="${shot.alt}" width="520" height="1125" loading="lazy" decoding="async" /></div>
+            <div class="phone"><img class="img-fluid" src="${shot.dataUri}" alt="${shot.alt}" width="520" height="1125" loading="eager" decoding="async" /></div>
             <figcaption><strong>${shot.title}</strong><span>${shot.caption}</span></figcaption>
           </figure>
         </div>`,

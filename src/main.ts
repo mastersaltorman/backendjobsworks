@@ -31,6 +31,13 @@ async function createApi(): Promise<NestExpressApplication> {
     helmet({
       // Los archivos públicos/firmados se consumen desde otros origins (Flutter web).
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          // Bootstrap CSS incluye `sourceMappingURL`; permitir que DevTools lea
+          // el mapa desde jsDelivr sin abrir otras conexiones externas.
+          connectSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+        },
+      },
     }),
   );
 
