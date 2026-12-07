@@ -3,6 +3,8 @@
  * a personas y negocios de forma clara, sin detalles técnicos.
  */
 
+import { LANDING_SHOTS } from './shots.generated';
+
 /** Icono de Google Play (multicolor) para los botones de descarga. */
 const PLAY_STORE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <path fill="#00d3ff" d="M3.6 1.8c-.35.35-.6.85-.6 1.5v17.4c0 .65.25 1.15.6 1.5L13.8 12 3.6 1.8Z" />
@@ -137,6 +139,17 @@ export const LANDING_HTML = `<!doctype html>
     }
     .panel h3 { margin: 0 0 10px; font-size: 18px; }
     .panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .shot { margin: 0; }
+    .phone {
+      padding: 7px; border-radius: 28px;
+      background: #05070c; border: 1px solid #2a3247;
+      box-shadow: 0 20px 44px rgba(0,0,0,.45);
+    }
+    .phone img { display: block; width: 100%; height: auto; border-radius: 22px; }
+    .shot figcaption { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
+    .shot strong { font-size: 14px; }
+    .shot span { font-size: 12.5px; color: var(--muted); }
     .cta {
       margin-top: 52px;
       background: linear-gradient(135deg, rgba(234,179,8,.16), rgba(16,185,129,.08));
@@ -147,10 +160,23 @@ export const LANDING_HTML = `<!doctype html>
     .cta h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.5px; }
     .cta p { margin: 0; color: var(--muted); font-size: 15px; }
     footer { margin-top: 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 600px) {
       .hero { padding-top: 48px; }
       .tag { display: none; }
       .cta { padding: 24px 18px; }
+      .shots {
+        display: flex; gap: 14px; overflow-x: auto;
+        margin: 0 -22px; padding: 0 22px 10px;
+        scroll-snap-type: x mandatory; scrollbar-width: none;
+      }
+      .shots::-webkit-scrollbar { display: none; }
+      .shot { flex: 0 0 72%; scroll-snap-align: center; }
+      .phone { padding: 5px; border-radius: 22px; }
+      .phone img { border-radius: 18px; }
+      .shot figcaption { margin-top: 9px; }
     }
   </style>
 </head>
@@ -288,6 +314,19 @@ export const LANDING_HTML = `<!doctype html>
           <h3>Más oportunidades</h3>
           <p>Dale visibilidad a tu búsqueda o a la vacante de tu negocio.</p>
         </article>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Capturas de la app">
+      <h2>Así se ve ChambaYa</h2>
+      <p class="sub">Pantallas reales de la app: ofertas en el mapa, búsqueda de talento, chat y pedidos de delivery.</p>
+      <div class="shots">
+${LANDING_SHOTS.map(
+  (shot) => `        <figure class="shot">
+          <div class="phone"><img src="${shot.dataUri}" alt="${shot.alt}" width="520" height="1125" loading="lazy" decoding="async" /></div>
+          <figcaption><strong>${shot.title}</strong><span>${shot.caption}</span></figcaption>
+        </figure>`,
+).join('\n')}
       </div>
     </section>
 
