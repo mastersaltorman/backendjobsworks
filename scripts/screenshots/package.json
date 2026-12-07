@@ -1,0 +1,18 @@
+{
+  "name": "chambaya-screenshots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capturas reales de la app Flutter web para la landing de ChambaYa",
+  "type": "commonjs",
+  "scripts": {
+    "serve": "node server.js",
+    "setup:chat": "node setup-chat.js",
+    "capture:candidate": "node run-candidate.js",
+    "capture:business": "node run-business.js",
+    "capture:delivery": "node run-delivery.js",
+    "encode": "node encode.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

@@ -78,6 +78,10 @@ En Vercel el chat funciona por REST/polling. Socket.IO requiere un servidor Node
 | `npm run build` | Compila a `dist/` y copia la documentación (`postbuild`) |
 | `npm run typecheck` | `tsc --noEmit` |
 
+Las capturas de la app que se muestran en `/` se generan con los scripts de
+[`scripts/screenshots`](./scripts/screenshots/README.md) y se embeben como data
+URI en `src/landing/shots.generated.ts`.
+
 ## Estructura
 
 ```text
