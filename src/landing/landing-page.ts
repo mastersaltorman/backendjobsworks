@@ -22,6 +22,21 @@ const APP_STORE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden
   <path d="M16.365 1.43c0 1.14-.42 2.2-1.25 3.06-.9.98-1.98 1.55-3.16 1.46-.02-.12-.04-.28-.04-.46 0-1.1.48-2.22 1.28-3.02.82-.82 2.02-1.4 3.12-1.44.02.13.05.27.05.4zM20.7 17.02c-.32.74-.7 1.42-1.14 2.06-.6.9-1.1 1.52-1.48 1.86-.6.54-1.24.82-1.93.84-.5 0-1.1-.14-1.8-.43-.7-.28-1.34-.42-1.93-.42-.62 0-1.28.14-1.99.42-.71.29-1.29.44-1.75.45-.66.03-1.31-.26-1.95-.86-.41-.37-.95-1.01-1.6-1.94-.7-.99-1.27-2.14-1.72-3.45-.48-1.42-.72-2.79-.72-4.12 0-1.53.33-2.84.99-3.94a5.6 5.6 0 0 1 1.98-2.08 5.33 5.33 0 0 1 2.68-.78c.53 0 1.23.16 2.09.48.86.32 1.42.48 1.66.48.18 0 .8-.19 1.84-.57.98-.35 1.8-.5 2.48-.45 1.83.15 3.21.87 4.13 2.16-1.64 1-2.45 2.39-2.43 4.18.01 1.4.51 2.56 1.49 3.48.44.42.94.75 1.49.98-.12.35-.25.68-.39 1z" />
 </svg>`;
 
+/** Redes sociales (solo icono, sin enlaces). */
+const SOCIAL_FACEBOOK_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047v-2.645c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.514c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z" />
+</svg>`;
+
+const SOCIAL_INSTAGRAM_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+  <rect x="3" y="3" width="18" height="18" rx="5" />
+  <circle cx="12" cy="12" r="4" />
+  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+</svg>`;
+
+const SOCIAL_X_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+</svg>`;
+
 /** Isotipo de ChambaYa: monograma C con puntero de ubicación (lienzo 320x320). */
 const LOGO_PATH_C =
   'M 157.01 77.411 C 161.874 77.042 169.504 77.778 174.266 78.597 C 195.853 82.4 215.042 94.63 227.606 112.591 C 224.342 114.978 220.916 117.256 217.611 119.593 C 211.047 124.25 204.453 128.864 197.828 133.435 C 191.265 124.145 181.534 117.573 170.463 114.955 C 158.728 112.168 146.369 114.136 136.079 120.428 C 125.644 126.928 117.643 137.339 114.869 149.389 C 112.09 161.353 114.183 173.933 120.686 184.353 C 127.298 194.774 137.817 202.521 149.924 205.16 C 160.064 207.447 170.68 206.225 180.037 201.696 C 182.312 200.577 184.132 199.391 186.257 198.027 C 186.923 197.589 187.671 197.036 188.329 196.569 C 187.449 207.56 190.627 212.835 196.456 221.821 C 198.331 224.711 200.373 227.821 202.471 230.546 C 200.898 231.716 198.364 233.071 196.579 233.985 C 186.543 239.068 175.551 241.986 164.314 242.555 C 142.844 243.683 121.791 236.316 105.71 222.044 C 89.093 207.139 78.605 187.41 77.425 164.928 C 76.148 142.991 83.678 121.452 98.344 105.088 C 113.964 87.814 133.827 78.573 157.01 77.411 Z';
@@ -219,6 +234,19 @@ export const LANDING_HTML = `<!doctype html>
     .cta h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.5px; }
     .cta p { margin: 0; color: var(--muted); font-size: 15px; }
     footer { margin-top: 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .social {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--muted);
+    }
+    .social-label { white-space: nowrap; }
+    .social-icons { display: inline-flex; align-items: center; gap: 8px; }
+    .social-icon {
+      display: inline-grid; place-items: center;
+      width: 30px; height: 30px; border-radius: 999px;
+      color: var(--muted); background: var(--night-2); border: 1px solid var(--line);
+      cursor: default; user-select: none;
+    }
+    .social-icon svg { width: 16px; height: 16px; display: block; }
     @media (max-width: 600px) {
       .hero { padding-top: 48px; }
       .tag { display: none; }
@@ -430,6 +458,14 @@ ${LANDING_SHOTS.map(
     <footer class="d-flex justify-content-between flex-wrap gap-2">
       <div>© ChambaYa — demo por Samuel Molina · <a href="mailto:mrmolina2017@gmail.com">mrmolina2017@gmail.com</a></div>
       <div>Trabajo y oportunidades cerca de ti.</div>
+      <div class="social" aria-label="Redes sociales">
+        <span class="social-label">Síguenos</span>
+        <span class="social-icons">
+          <span class="social-icon" title="Facebook" aria-label="Facebook" role="img">${SOCIAL_FACEBOOK_ICON}</span>
+          <span class="social-icon" title="Instagram" aria-label="Instagram" role="img">${SOCIAL_INSTAGRAM_ICON}</span>
+          <span class="social-icon" title="X" aria-label="X" role="img">${SOCIAL_X_ICON}</span>
+        </span>
+      </div>
     </footer>
   </main>
 </body>
