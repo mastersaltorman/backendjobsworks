@@ -55,14 +55,14 @@ const LOGO_FAVICON = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" rx="72" fill="#0B0D14"/><path fill="#EAB308" d="${LOGO_PATH_C}"/><path fill="#EAB308" d="${LOGO_PATH_PIN}"/></svg>`,
 )}`;
 
-/** Bootstrap 5.3.3 (jsDelivr) con hash de integridad calculado sobre el archivo. */
+/** Bootstrap 5.3.3 purged + minified por jsDelivr con hash de integridad (SRI). */
 const BOOTSTRAP_HREF =
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css';
+  'https://cdn.jsdelivr.net/gh/mastersaltorman/chambaya@29f55434668a8166e685e5e2019f9217136c63fd/src/landing/bootstrap-chambaya.min.css';
 const BOOTSTRAP_INTEGRITY =
-  'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
+  'sha384-jvQ++X1q3jdIwO+oUVo8hAUa5BUhx9QjPKYWR3A6HTzsvvoUY6PAvIrW3mQqkgII';
 
 /**
- * CSS completo no bloqueante + SRI. `media="print"` descarga Bootstrap fuera
+ * CSS purged no bloqueante + SRI. `media="print"` descarga Bootstrap fuera
  * de la ruta crítica; `landing-bootstrap.js` lo pasa a `all` cuando está listo.
  * CSS propio ya pinta el primer render; `noscript` conserva la ruta accesible.
  */
