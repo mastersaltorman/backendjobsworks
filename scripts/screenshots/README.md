@@ -56,7 +56,7 @@ Apunta a la misma API que usa la app. Por defecto usa
 `http://127.0.0.1:3001/v1`; para producción:
 
 ```powershell
-$env:API_URL="https://backendjobsworks.vercel.app/v1"; node setup-chat.js
+$env:API_URL="https://chambaya-three.vercel.app/v1"; node setup-chat.js
 ```
 
 En Vercel cada instancia usa su propio SQLite efímero. Si la instancia cambia

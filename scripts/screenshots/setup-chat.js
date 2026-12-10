@@ -9,7 +9,7 @@
  *
  * Uso:
  *   node setup-chat.js
- *   API_URL=https://backendjobsworks.vercel.app/v1 node setup-chat.js
+ *   API_URL=https://chambaya-three.vercel.app/v1 node setup-chat.js
  */
 const API = (process.env.API_URL || 'http://127.0.0.1:3001/v1').replace(/\/$/, '');
 const PASSWORD = process.env.DEMO_PASSWORD || 'Chamba123!';
