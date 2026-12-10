@@ -55,12 +55,40 @@ const LOGO_FAVICON = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 /** Bootstrap 5.3.3 (jsDelivr) con hash de integridad calculado sobre el archivo. */
+const BOOTSTRAP_HREF =
+  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css';
+const BOOTSTRAP_INTEGRITY =
+  'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
+
+/**
+ * CSS completo no bloqueante + SRI. `media="print"` descarga Bootstrap fuera
+ * de la ruta crítica; `landing-bootstrap.js` lo pasa a `all` cuando está listo.
+ * CSS propio ya pinta el primer render; `noscript` conserva la ruta accesible.
+ */
 const BOOTSTRAP_CSS = `<link
-  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+  id="bootstrap-css"
+  href="${BOOTSTRAP_HREF}"
   rel="stylesheet"
-  integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+  integrity="${BOOTSTRAP_INTEGRITY}"
   crossorigin="anonymous"
-/>`;
+  media="print"
+/>
+<noscript><link
+  href="${BOOTSTRAP_HREF}"
+  rel="stylesheet"
+  integrity="${BOOTSTRAP_INTEGRITY}"
+  crossorigin="anonymous"
+/></noscript>
+<script src="/landing-bootstrap.js" defer></script>`;
+
+/** Script externo para activar Bootstrap sin violar CSP `script-src-attr`. */
+export const LANDING_BOOTSTRAP_SCRIPT = `(function () {
+  var link = document.getElementById('bootstrap-css');
+  if (!link) return;
+  function activate() { link.media = 'all'; }
+  if (link.sheet) activate();
+  else link.addEventListener('load', activate, { once: true });
+})();`;
 
 export const LANDING_HTML = `<!doctype html>
 <html lang="es" data-bs-theme="light">
