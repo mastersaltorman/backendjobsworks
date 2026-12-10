@@ -237,6 +237,7 @@ export const LANDING_HTML = `<!doctype html>
     .list li + li { margin-top: 8px; }
     a { color: var(--yellow-soft); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    footer a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
     .panel {
       background: linear-gradient(160deg, var(--night-2), var(--night-3));
       border: 1px solid var(--line); border-radius: 20px; padding: 24px; height: 100%;
@@ -307,13 +308,13 @@ export const LANDING_HTML = `<!doctype html>
         y repartidores listos para entregar. Todo desde una sola app.
       </p>
       <div class="actions" aria-label="Descarga de la app">
-        <span class="btn primary" role="button" aria-label="Próximamente en Google Play">
+        <span class="btn primary" role="button" aria-label="Próximamente Google Play">
           <span class="ico">${PLAY_STORE_ICON}</span>
-          <span><small>Próximamente</small><strong>Google Play</strong></span>
+          <span><small>Próximamente</small> <strong>Google Play</strong></span>
         </span>
-        <span class="btn ghost" role="button" aria-label="Próximamente en App Store">
+        <span class="btn ghost" role="button" aria-label="Próximamente App Store">
           <span class="ico">${APP_STORE_ICON}</span>
-          <span><small>Próximamente</small><strong>App Store</strong></span>
+          <span><small>Próximamente</small> <strong>App Store</strong></span>
         </span>
       </div>
       <p class="note">Disponible próximamente en Android e iOS.</p>
@@ -479,8 +480,8 @@ ${LANDING_SHOTS.map(
         <h2>Una oportunidad más cerca de lo que piensas</h2>
         <p>Descarga ChambaYa y empieza a conectar con trabajo real cerca de ti.</p>
         <div class="actions" style="margin:16px 0 0;">
-          <span class="btn primary" role="button" aria-label="Próximamente en Google Play"><span class="ico">${PLAY_STORE_ICON}</span><span><small>Próximamente</small><strong>Google Play</strong></span></span>
-          <span class="btn ghost" role="button" aria-label="Próximamente en App Store"><span class="ico">${APP_STORE_ICON}</span><span><small>Próximamente</small><strong>App Store</strong></span></span>
+          <span class="btn primary" role="button" aria-label="Próximamente Google Play"><span class="ico">${PLAY_STORE_ICON}</span><span><small>Próximamente</small> <strong>Google Play</strong></span></span>
+          <span class="btn ghost" role="button" aria-label="Próximamente App Store"><span class="ico">${APP_STORE_ICON}</span><span><small>Próximamente</small> <strong>App Store</strong></span></span>
         </div>
       </div>
     </section>
