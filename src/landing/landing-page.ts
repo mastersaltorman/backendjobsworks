@@ -7,6 +7,7 @@
  * encima de Bootstrap. La paleta de marca se conserva entre temas.
  */
 
+import { BOOTSTRAP_CRITICAL_CSS } from './bootstrap-critical.generated';
 import { LANDING_SHOTS } from './shots.generated';
 
 /** Icono de Google Play (multicolor) para los botones de descarga. */
@@ -98,6 +99,7 @@ export const LANDING_HTML = `<!doctype html>
   <link rel="icon" type="image/svg+xml" href="${LOGO_FAVICON}" />
   <title>ChambaYa — Trabajo y oportunidades cerca de ti</title>
   <meta name="description" content="ChambaYa conecta personas que buscan trabajo con negocios que necesitan ayuda y repartidores listos para entregar." />
+  <style id="bootstrap-critical">${BOOTSTRAP_CRITICAL_CSS}</style>
   ${BOOTSTRAP_CSS}
   <style>
     /* Identidad de marca (no cambia con el tema). */
